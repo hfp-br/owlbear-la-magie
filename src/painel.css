@@ -102,6 +102,7 @@ legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
 #ordem .caido .nomeIni { text-decoration: line-through; }
 #ordem .ini { flex: none; width: 46px; text-align: center; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; padding-inline: 2px; }
 #ordem .bonus { flex: none; width: 38px; text-align: center; padding-inline: 2px; }
+#ordem .digitado { border-color: var(--ouro); }
 #ordem li > button { flex: none; padding: 6px 8px; }
 #ordem li > .quemE { flex: 1; display: flex; align-items: center; gap: 8px; border-color: transparent; background: none; text-align: left; padding: 2px; }
 #ordem li > .quemE:hover { border-color: var(--linha); }

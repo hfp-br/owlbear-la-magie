@@ -24,6 +24,7 @@ Todo push na `main` testa, gera e publica no GitHub Pages.
 
 - Edição na ficha dentro do Owlbear: `FICHA_SO_EM_JOGO` em `src/config.js`.
 - Botão La Magie na barra do Owlbear (Mestre): modo livre ou combate mostra ou esconde as barras, outra chave faz o mesmo com as condições, e a lista de fichas liga tokens em série.
+- Iniciativa: 1d20 + bônus da ficha ligada (perícia Iniciativa publicada pela ficha; em monstro, "Iniciativa +X" nas perícias ou o modificador de Destreza). O Mestre pode digitar outro bônus e apagar para voltar ao da ficha.
 - Monstro, e NPC marcado como "cópias" no combate do site, dá só os valores iniciais: cada token tem a própria vida.
 
 ## Como funciona

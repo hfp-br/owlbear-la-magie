@@ -40,6 +40,9 @@ test("d20 vai de 1 a 20 e descarta a sobra", () => {
 });
 test("lê números digitados e limpa estado", () => {
   assert.deepEqual(["17", "15,5", "−2", "+3", "", "x", "1e5"].map(lerNumero), [17, 15.5, -2, 3, null, null, null]);
-  assert.deepEqual(normalizarIni({ dentro: false, valor: 9, dado: 4, bonus: 5 }), { dentro: false, valor: null, dado: null, bonus: 5 });
-  assert.deepEqual(normalizarIni(undefined), { dentro: false, valor: null, dado: null, bonus: 0 });
+  assert.deepEqual(normalizarIni({ dentro: false, valor: 9, dado: 4, bonus: 5 }), { dentro: false, valor: null, dado: null, ajuste: 5 });
+  assert.deepEqual(normalizarIni(undefined), { dentro: false, valor: null, dado: null, ajuste: null });
+  assert.equal(normalizarIni({ bonus: 0 }).ajuste, null);
+  assert.equal(normalizarIni({ ajuste: null, bonus: 4 }).ajuste, null);
+  assert.equal(normalizarIni({ ajuste: 0 }).ajuste, 0);
 });

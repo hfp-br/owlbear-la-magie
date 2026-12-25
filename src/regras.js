@@ -13,7 +13,7 @@ export const estadoVazio = () => ({
   // copia: a ficha só dá os valores iniciais e a vida fica no token (vários goblins, um só modelo)
   vinculo: null,
   // repete `vinculo` como booleano porque os filtros de menu do Owlbear só comparam valores
-  temFicha: false,
+  temFicha: false, ini: null,
 });
 
 const inteiro = v => {
@@ -47,6 +47,8 @@ export function normalizar(bruto) {
     visivel: VISIBILIDADES.includes(e.visivel) ? e.visivel : "todos",
     vinculo,
     temFicha: vinculo !== null,
+    // bônus de iniciativa da ficha; null quando a ficha ainda não publicou
+    ini: vinculo && Number.isFinite(e.ini) ? e.ini : null,
   };
 }
 
@@ -104,6 +106,14 @@ export const manaDaFicha = recursos => {
 };
 export const vidaDaFicha = (f, pvMax) => recursoDaFicha(f.vida_atual,
   pvMax ?? f.vida_max ?? inteiro(f.pv_base_nivel_1) + inteiro(f.pv_por_nivel) * Math.max(0, (inteiro(f.nivel) || 1) - 1), f.vida_temp);
+
+/** Monstro não publica resumo: vale "Iniciativa +X" escrito nas perícias, senão o modificador de Destreza. */
+export function iniciativaDoMonstro(f) {
+  const escrito = /iniciativa[\s:]*([+-]?\s*\d+)/.exec(semAcento(f?.pericias ?? "").replace(/[−–]/g, "-"));
+  if (escrito) return Number(escrito[1].replace(/\s/g, ""));
+  const des = parseInt(f?.destreza, 10);
+  return Math.floor(((Number.isFinite(des) ? des : 10) - 10) / 2);
+}
 
 /** O que este jogador pode ver de PV e PM: "tudo", "barra" ou "nada". */
 export const oQueVe = (estado, ehMestre) =>

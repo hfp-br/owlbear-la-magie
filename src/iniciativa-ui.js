@@ -7,6 +7,7 @@ import { lerNumero, ordenar } from "./iniciativa.js";
 import { oQueVe } from "./regras.js";
 
 const $ = s => document.querySelector(s);
+const sinal = n => (n < 0 ? "" : "+") + n;
 const criar = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
 
 export async function montarIniciativa({ ehMestre }) {
@@ -34,13 +35,13 @@ export async function montarIniciativa({ ehMestre }) {
     if (ehMestre) await OBR.player.select([p.id], true);
   }
 
-  function campo(p, valor, rotulo, classe, salvar, texto = String(valor ?? "")) {
+  function campo(p, valor, rotulo, classe, salvar, texto = String(valor ?? ""), vazio = false) {
     const c = criar("input", { value: texto, className: classe, inputMode: "decimal", ariaLabel: `${rotulo} de ${p.nome}`, title: rotulo, placeholder: "?" });
     c.onfocus = () => c.select();
     c.onkeydown = ev => { if (ev.key === "Enter") c.blur(); };
     c.onblur = () => {
-      const n = lerNumero(c.value);
-      if (n !== null && n !== valor) fazer(() => salvar(n)); else c.value = texto;
+      const n = lerNumero(c.value), voltar = vazio && !c.value.trim();
+      if (voltar || (n !== null && n !== valor)) fazer(() => salvar(n)); else c.value = texto;
       // a lista espera o campo soltar o foco para se redesenhar
       setTimeout(pintar, 0);
     };
@@ -64,10 +65,11 @@ export async function montarIniciativa({ ehMestre }) {
       criar("span", {}, criar("span", { className: "nomeIni", textContent: p.nome }), criar("small", { textContent: info }),
         criar("span", { className: "condIni" }, ...e.condicoes.slice(0, 6).map(c => criar("img", { src: iconeDaCondicao(c.nome), alt: c.nome, title: c.nome }))))));
     if (ehMestre) li.append(
-      campo(p, p.bonus, "Bônus de iniciativa", "bonus", n => combate.definirBonus(p.id, n), (p.bonus < 0 ? "" : "+") + p.bonus),
+      campo(p, p.bonus, `Bônus de iniciativa ${p.ajuste !== null ? "digitado; apague para usar o da ficha" : p.daFicha !== null ? "da ficha" : "(sem valor na ficha)"}`,
+        p.ajuste === null ? "bonus" : "bonus digitado", n => combate.definirBonus(p.id, n), sinal(p.bonus), true),
       criar("button", { type: "button", textContent: "d20", title: `Rolar por ${p.nome}`, onclick: () => fazer(() => combate.rolar([p.id])) }),
       criar("button", { type: "button", className: "tirar", textContent: "×", ariaLabel: `Tirar ${p.nome} do combate`, onclick: () => fazer(() => combate.tirar([p.id])) }));
-    else if (possoRolar) li.append(criar("button", { type: "button", className: "principal", textContent: "Rolar", onclick: ev => { ev.target.disabled = true; fazer(() => combate.pedirRolagem(p)); } }));
+    else if (possoRolar) li.append(criar("button", { type: "button", className: "principal", textContent: `Rolar ${sinal(p.bonus)}`, onclick: ev => { ev.target.disabled = true; fazer(() => combate.pedirRolagem(p)); } }));
     return li;
   }
 

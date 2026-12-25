@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aplicarDelta, chaveDoNome, definirCampo, estadoVazio, normalizar, oQueVe, porCondicao, tirarCondicao, manaDaFicha, paresPeloNome, vidaDaFicha } from "../src/regras.js";
+import { aplicarDelta, chaveDoNome, definirCampo, estadoVazio, normalizar, oQueVe, porCondicao, tirarCondicao, manaDaFicha, paresPeloNome, vidaDaFicha, iniciativaDoMonstro } from "../src/regras.js";
 import { caixaDoToken, pecasDoToken } from "../src/desenho.js";
 
 const r = (atual, max, temp = 0) => ({ atual, max, temp });
@@ -78,4 +78,15 @@ test("liga pelo nome só quando não há dúvida", () => {
   const fichas = [{ id: 1, nome: "Goblin" }, { id: 2, nome: "Barão" }, { id: 3, nome: "Lobo" }, { id: 4, nome: "lobo" }];
   const tokens = [t("Goblin 1"), t("goblin (2)"), t("BARAO"), t("Lobo"), t("Orc"), t("Goblin", { pv: r(5, 7) }), t("Goblin", { vinculo: { id: 9 } }), t("12")];
   assert.deepEqual(paresPeloNome(tokens, fichas).map(([a, f]) => [a.nome, f.id]), [["Goblin 1", 1], ["goblin (2)", 1], ["BARAO", 2]]);
+});
+test("iniciativa do monstro: perícia escrita, senão Destreza", () => {
+  assert.equal(iniciativaDoMonstro({ pericias: "Percepção +4, Iniciativa +7", destreza: 18 }), 7);
+  assert.equal(iniciativaDoMonstro({ pericias: "iniciativa: −2" }), -2);
+  assert.equal(iniciativaDoMonstro({ pericias: "Furtividade +6", destreza: 15 }), 2);
+  assert.equal(iniciativaDoMonstro({ destreza: 7 }), -2);
+  assert.equal(iniciativaDoMonstro(undefined), 0);
+});
+test("iniciativa da ficha some quando o token é desligado", () => {
+  assert.equal(normalizar({ ini: 4, vinculo: { tipo: "npc", id: "n" } }).ini, 4);
+  assert.equal(normalizar({ ini: 4, vinculo: null }).ini, null);
 });

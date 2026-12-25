@@ -1,6 +1,6 @@
 // Leitura e gravação das fichas do site (jogadores e NPCs). Não conhece o Owlbear.
 import { sbJogadores, sbMestre } from "./conta.js";
-import { acharMana, aplicarAcao, manaDaFicha, vidaDaFicha } from "./regras.js";
+import { acharMana, aplicarAcao, iniciativaDoMonstro, manaDaFicha, vidaDaFicha } from "./regras.js";
 
 const ok = ({ data, error }) => { if (error) throw error; return data; };
 const LINHA = "linha:"; // condição da ficha que perdeu o vínculo com a lista
@@ -14,18 +14,19 @@ export const listarNpcs = async () => ok(await sbMestre.from("npcs").select("id,
 export const listarMonstros = async () => ok(await sbMestre.from("monstros").select("id,nome"))
   .map(m => ({ tipo: "monstro", id: m.id, nome: m.nome || "Monstro sem nome", copia: true })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
-/** Estado atual das fichas pedidas: Map(id -> { nome, pv, pm, condicoes }). Só traz o que a conta pode ler. */
+/** Estado atual das fichas pedidas: Map(id -> { nome, pv, pm, ini, condicoes }). Só traz o que a conta pode ler. */
 export async function lerFichas(ids) {
   if (!ids.length) return new Map();
   const [fichas, resumos, conds] = (await Promise.all([
     sbJogadores.from("fichas").select("id,nome_personagem,vida_atual,vida_temp,nivel,pv_base_nivel_1,pv_por_nivel,recursos:conteudo_dinamico->recursos").in("id", ids),
-    sbJogadores.from("ficha_resumo_combate").select("ficha_id,pv_max").in("ficha_id", ids),
+    sbJogadores.from("ficha_resumo_combate").select("ficha_id,pv_max,bonus_iniciativa").in("ficha_id", ids),
     sbJogadores.from("ficha_condicoes").select("id,ficha_id,condicao_id,nome").in("ficha_id", ids).order("criado_em"),
   ])).map(ok);
   return new Map(fichas.map(f => [f.id, {
     nome: f.nome_personagem?.trim() || f.id,
     pv: vidaDaFicha(f, resumos.find(r => r.ficha_id === f.id)?.pv_max),
     pm: manaDaFicha(f.recursos),
+    ini: resumos.find(r => r.ficha_id === f.id)?.bonus_iniciativa ?? null,
     condicoes: conds.filter(c => c.ficha_id === f.id).map(c => ({ id: c.condicao_id ?? LINHA + c.id, nome: c.nome })),
   }]));
 }
@@ -43,14 +44,18 @@ export async function lerNpcs(ids) {
   if (!ids.length) return new Map();
   const [npcs, resumos] = (await Promise.all([
     sbMestre.from("npcs").select("id,nome,dados").in("id", ids),
-    sbMestre.from("npc_resumo_combate").select("npc_id,pv_max").in("npc_id", ids),
+    sbMestre.from("npc_resumo_combate").select("npc_id,pv_max,bonus_iniciativa").in("npc_id", ids),
   ])).map(ok);
-  return new Map(npcs.map(n => [n.id, estadoDoNpc(n, resumos.find(r => r.npc_id === n.id)?.pv_max)]));
+  return new Map(npcs.map(n => {
+    const r = resumos.find(x => x.npc_id === n.id);
+    return [n.id, { ...estadoDoNpc(n, r?.pv_max), ini: r?.bonus_iniciativa ?? null }];
+  }));
 }
 
-async function lerMonstros(ids) {
+export async function lerMonstros(ids) {
+  if (!ids.length) return new Map();
   const l = ok(await sbMestre.from("monstros").select("id,nome,ficha:dados->ficha").in("id", ids));
-  return new Map(l.map(m => [m.id, { nome: m.nome || "Monstro sem nome", pv: vidaDaFicha(m.ficha ?? {}, m.ficha?.vida_maxima), pm: manaDaFicha(null) }]));
+  return new Map(l.map(m => [m.id, { nome: m.nome || "Monstro sem nome", pv: vidaDaFicha(m.ficha ?? {}, m.ficha?.vida_maxima), pm: manaDaFicha(null), ini: iniciativaDoMonstro(m.ficha) }]));
 }
 
 const LEITORES = { jogador: lerFichas, npc: lerNpcs, monstro: lerMonstros };

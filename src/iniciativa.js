@@ -2,10 +2,14 @@
 
 const numero = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 
-/** `bonus` fica no token de um combate para o outro; o resto zera ao encerrar. */
+/**
+ * `ajuste` é o bônus digitado pelo Mestre; null usa o da ficha. Ele fica no token de um
+ * combate para o outro; o resto zera ao encerrar. A 0.5.0 gravava `bonus` sempre, com 0
+ * por padrão: só um valor diferente de 0 foi mesmo digitado.
+ */
 export function normalizarIni(b) {
   const valor = b?.dentro === true ? numero(b.valor) : null;
-  return { dentro: b?.dentro === true, valor, dado: valor === null ? null : numero(b.dado), bonus: numero(b?.bonus) ?? 0 };
+  return { dentro: b?.dentro === true, valor, dado: valor === null ? null : numero(b.dado), ajuste: b?.ajuste === undefined ? numero(b?.bonus) || null : numero(b.ajuste) };
 }
 
 /** Lê "17", "15,5" ou "-2". Devolve null se não for número. Casas decimais servem para desempatar. */

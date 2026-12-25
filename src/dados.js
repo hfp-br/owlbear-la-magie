@@ -28,18 +28,20 @@ export const mudarEstados = (idsOuItens, mudar) => OBR.scene.items.updateItems(i
 
 // Condições de NPC ficam no token: a ficha de NPC do site não guarda condições.
 const naFicha = (vinculo, acao) => vinculo && !vinculo.copia && acao.tipo !== "visivel" && !(vinculo.tipo === "npc" && ["por", "tirar"].includes(acao.tipo));
-const soValores = ({ pv, pm, condicoes }) => ({ pv, pm, ...(condicoes && { condicoes }) });
+const soValores = ({ pv, pm, ini = null, condicoes }) => ({ pv, pm, ini, ...(condicoes && { condicoes }) });
+// cópia tem vida própria: da ficha, depois de ligada, só acompanha a iniciativa
+const daFicha = (vinculo, valores) => {
+  const v = vinculo && valores.get(`${vinculo.tipo}:${vinculo.id}`);
+  return v ? (vinculo.copia ? { ini: v.ini ?? null } : soValores(v)) : null;
+};
 
 /** Copia valores de ficha para os tokens, mexendo só no que mudou. `valores`: Map("tipo:id" -> estado). */
 export async function espelhar(itens, valores) {
   const diferentes = itens.filter(i => {
-    const e = lerEstado(i), v = e.vinculo && !e.vinculo.copia && valores.get(`${e.vinculo.tipo}:${e.vinculo.id}`);
-    return v && JSON.stringify(normalizar({ ...e, ...soValores(v) })) !== JSON.stringify(e);
+    const e = lerEstado(i), v = daFicha(e.vinculo, valores);
+    return v && JSON.stringify(normalizar({ ...e, ...v })) !== JSON.stringify(e);
   });
-  if (diferentes.length) await mudarEstados(diferentes.map(i => i.id), e => {
-    const v = e.vinculo && !e.vinculo.copia && valores.get(`${e.vinculo.tipo}:${e.vinculo.id}`);
-    return v ? { ...e, ...soValores(v) } : e;
-  });
+  if (diferentes.length) await mudarEstados(diferentes.map(i => i.id), e => ({ ...e, ...daFicha(e.vinculo, valores) }));
 }
 
 export async function executar(itens, acao, { direto = false } = {}) {
@@ -68,7 +70,7 @@ export async function ligar(itens, vinculo) {
   if (!novos.length) return;
   const valores = await lerVinculo(vinculo);
   if (!valores) throw Object.assign(new Error("Ficha não encontrada"), { code: "42501" });
-  const iniciais = vinculo.copia ? { pv: cheio(valores.pv), pm: cheio(valores.pm) } : soValores(valores);
+  const iniciais = vinculo.copia ? { pv: cheio(valores.pv), pm: cheio(valores.pm), ini: valores.ini } : soValores(valores);
   await mudarEstados(novos.map(i => i.id), e => ({
     ...e, ...iniciais, vinculo: { ...vinculo, nome: valores.nome },
     // vida de NPC e monstro começa escondida dos jogadores; o Mestre abre se quiser

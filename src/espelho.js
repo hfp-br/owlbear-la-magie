@@ -3,7 +3,7 @@
 import OBR from "@owlbear-rodeo/sdk";
 import { aoMudarConta, contas } from "./conta.js";
 import { ehToken, espelhar, lerEstado } from "./dados.js";
-import { lerFichas, lerNpcs, ouvirFichas } from "./fichas.js";
+import { lerFichas, lerMonstros, lerNpcs, ouvirFichas } from "./fichas.js";
 
 export function iniciarEspelho() {
   let ligados = [], assinatura = "", desligar = null, relogio = 0, rodando = false, deNovo = false;
@@ -14,8 +14,8 @@ export function iniciarEspelho() {
     try {
       const { jogadores, npcs } = await contas();
       const ids = tipo => [...new Set(ligados.map(i => lerEstado(i).vinculo).filter(v => v.tipo === tipo).map(v => v.id))];
-      const [f, n] = await Promise.all([jogadores ? lerFichas(ids("jogador")) : new Map(), npcs ? lerNpcs(ids("npc")) : new Map()]);
-      const valores = new Map([...[...f].map(([id, v]) => [`jogador:${id}`, v]), ...[...n].map(([id, v]) => [`npc:${id}`, v])]);
+      const [f, n, m] = await Promise.all([jogadores ? lerFichas(ids("jogador")) : new Map(), npcs ? lerNpcs(ids("npc")) : new Map(), npcs ? lerMonstros(ids("monstro")) : new Map()]);
+      const valores = new Map([...[...f].map(([id, v]) => [`jogador:${id}`, v]), ...[...n].map(([id, v]) => [`npc:${id}`, v]), ...[...m].map(([id, v]) => [`monstro:${id}`, v])]);
       const itens = (await OBR.scene.items.getItems(ligados.map(i => i.id)));
       // um por vez: jogador pode não ter permissão em algum dos tokens
       for (const item of itens) await espelhar([item], valores).catch(() => {});
@@ -34,7 +34,7 @@ export function iniciarEspelho() {
   aoMudarConta(reavaliar);
 
   return itens => {
-    ligados = itens.filter(i => ehToken(i) && lerEstado(i).vinculo && !lerEstado(i).vinculo.copia);
+    ligados = itens.filter(i => ehToken(i) && lerEstado(i).vinculo);
     const nova = JSON.stringify(ligados.map(i => [i.id, lerEstado(i).vinculo.id]));
     if (nova === assinatura) return;
     assinatura = nova;

@@ -2,7 +2,7 @@
 // Só o Mestre grava. O jogador pede por mensagem e o cliente do Mestre confere, assim
 // funciona mesmo que a sala não deixe jogadores editarem tokens.
 import OBR from "@owlbear-rodeo/sdk";
-import { ehToken } from "./dados.js";
+import { ehToken, lerEstado } from "./dados.js";
 import { avancar, comecar, d20, normalizarIni, ordenar } from "./iniciativa.js";
 import { mudarSala } from "./sala.js";
 
@@ -11,7 +11,10 @@ const CHAVE_COMBATE = "com.lamagie.tokens/combate";
 const CANAL = "com.lamagie.tokens/pedido";
 
 export const nomeDoToken = t => t.text?.plainText || t.name;
-export const lerIni = t => normalizarIni(t.metadata[CHAVE_INI]);
+export const lerIni = t => {
+  const ini = normalizarIni(t.metadata[CHAVE_INI]), daFicha = lerEstado(t).ini;
+  return { ...ini, daFicha, bonus: ini.ajuste ?? daFicha ?? 0 };
+};
 export const participantes = itens => itens.filter(i => ehToken(i) && lerIni(i).dentro)
   .map(i => ({ id: i.id, nome: nomeDoToken(i), item: i, ...lerIni(i) }));
 
@@ -21,15 +24,15 @@ export const aoMudarCombate = f => OBR.scene.onMetadataChange(m => f(ler(m)));
 const gravar = c => OBR.scene.setMetadata({ [CHAVE_COMBATE]: c });
 
 const mudarIni = (ids, mudar) => ids.length ? OBR.scene.items.updateItems(ids, itens => {
-  for (const i of itens) i.metadata[CHAVE_INI] = normalizarIni(mudar(normalizarIni(JSON.parse(JSON.stringify(i.metadata[CHAVE_INI] ?? null)))));
+  for (const i of itens) i.metadata[CHAVE_INI] = normalizarIni(mudar(lerIni(JSON.parse(JSON.stringify(i)))));
 }) : undefined;
 
 /* ---------- Mestre ---------- */
 export const por = ids => mudarIni(ids, e => ({ ...e, dentro: true }));
 export const tirar = ids => mudarIni(ids, e => ({ ...e, dentro: false }));
 export const definirValor = (id, valor, dado = null) => mudarIni([id], e => ({ ...e, valor, dado }));
-// mudar o bônus depois de rolar corrige o total
-export const definirBonus = (id, bonus) => mudarIni([id], e => ({ ...e, bonus, valor: e.dado === null ? e.valor : e.dado + bonus }));
+/** `ajuste` null volta a usar o bônus da ficha. Mudar depois de rolar corrige o total. */
+export const definirBonus = (id, ajuste) => mudarIni([id], e => ({ ...e, ajuste, valor: e.dado === null ? e.valor : e.dado + (ajuste ?? e.daFicha ?? 0) }));
 export const rolar = ids => mudarIni(ids, e => { const dado = d20(); return { ...e, dado, valor: dado + e.bonus }; });
 
 const ordemAtual = async () => ordenar(participantes(await OBR.scene.items.getItems())).ordem;
