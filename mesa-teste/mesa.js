@@ -55,6 +55,7 @@ class Cliente {
     const r = {
       OBR_PLAYER_GET_ROLE: () => ({ role: this.papel }),
       OBR_PLAYER_GET_SELECTION: () => ({ selection: this.selecao }),
+      OBR_ACTION_SET_HEIGHT: () => ({}),
       OBR_VIEWPORT_GET_WIDTH: () => ({ width: 1300 }),
       OBR_ROOM_GET_METADATA: () => ({ metadata: sala }),
       OBR_ROOM_SET_METADATA: () => { sala = { ...sala, ...d.update }; for (const c of clientes) c.avisar("OBR_ROOM_METADATA", "OBR_ROOM_METADATA_EVENT_CHANGE", { metadata: sala }); return {}; },

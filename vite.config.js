@@ -12,7 +12,7 @@ const manifesto = base => JSON.stringify({
   description: "Vida, mana e condições do Códice direto no token.",
   icon: `${base}icone.svg`,
   background_url: `${base}fundo.html`,
-  action: { title: "La Magie", icon: `${base}icone.svg`, popover: `${base}controle.html`, width: 360, height: 430 },
+  action: { title: "La Magie", icon: `${base}icone.svg`, popover: `${base}controle.html`, width: 400, height: 430 },
 }, null, 2);
 
 function manifestoOwlbear() {

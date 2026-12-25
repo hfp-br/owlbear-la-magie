@@ -29,7 +29,7 @@ OBR.onReady(async () => {
   const ehMestre = await OBR.player.getRole() === "GM";
   const id = encodeURIComponent(p.get("id"));
   // o jogador abre sempre a ficha da própria conta; o id só serve para o Mestre
-  quadro.src = SITE + (p.get("tipo") === "npc" ? `npcsync.html?id=${id}` : ehMestre && id ? `index.html?ficha=${id}` : "index.html");
+  quadro.src = SITE + (p.get("tipo") === "monstro" ? `monstro.html?id=${id}` : p.get("tipo") === "npc" ? `npcsync.html?id=${id}` : ehMestre && id ? `index.html?ficha=${id}` : "index.html");
   // a ficha recarrega sozinha em alguns fluxos (login, troca de forma), então a trava confere sempre
   if (FICHA_SO_EM_JOGO) setInterval(() => {
     try { if (quadro.contentDocument?.body) travarEmJogo(quadro.contentWindow); } catch { /* página de outro domínio */ }

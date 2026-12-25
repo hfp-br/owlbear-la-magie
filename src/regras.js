@@ -9,7 +9,8 @@ export const estadoVazio = () => ({
   condicoes: [],
   // quem vê PV e PM: todos | barra (jogadores sem números) | mestre
   visivel: "todos",
-  // ficha do site ligada ao token: { tipo: "jogador" | "npc", id, nome }
+  // ficha do site ligada ao token: { tipo: "jogador" | "npc" | "monstro", id, nome, copia }
+  // copia: a ficha só dá os valores iniciais e a vida fica no token (vários goblins, um só modelo)
   vinculo: null,
   // repete `vinculo` como booleano porque os filtros de menu do Owlbear só comparam valores
   temFicha: false,
@@ -22,7 +23,8 @@ const inteiro = v => {
 const entre = (n, min, max) => Math.min(max, Math.max(min, n));
 
 function normalizarVinculo(v) {
-  return v && ["jogador", "npc"].includes(v.tipo) && v.id ? { tipo: v.tipo, id: String(v.id), nome: String(v.nome ?? "") } : null;
+  return v && ["jogador", "npc", "monstro"].includes(v.tipo) && v.id
+    ? { tipo: v.tipo, id: String(v.id), nome: String(v.nome ?? ""), copia: v.tipo === "monstro" || (v.tipo === "npc" && v.copia === true) } : null;
 }
 
 function normalizarRecurso(r) {
@@ -106,6 +108,17 @@ export const vidaDaFicha = (f, pvMax) => recursoDaFicha(f.vida_atual,
 /** O que este jogador pode ver de PV e PM: "tudo", "barra" ou "nada". */
 export const oQueVe = (estado, ehMestre) =>
   ehMestre || estado.visivel === "todos" ? "tudo" : estado.visivel === "barra" ? "barra" : "nada";
+
+/** Nome para comparar token e ficha: "Goblin 3" e "goblin" são o mesmo. */
+export const nomeBase = nome => semAcento(nome).trim().replace(/[\s#(]*\d+\)?$/, "");
+
+/** Pares [token, ficha] que dá para ligar sem dúvida: token ainda vazio e um só nome igual entre as fichas. */
+export function paresPeloNome(tokens, fichas) {
+  const porNome = new Map();
+  for (const f of fichas) porNome.set(nomeBase(f.nome), [...porNome.get(nomeBase(f.nome)) ?? [], f]);
+  return tokens.filter(t => !t.estado.vinculo && !t.estado.pv.max && !t.estado.pm.max && nomeBase(t.nome))
+    .map(t => [t, porNome.get(nomeBase(t.nome)) ?? []]).filter(([, l]) => l.length === 1).map(([t, [f]]) => [t, f]);
+}
 
 export const semAcento = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export const chaveDoNome = nome => semAcento(nome).trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

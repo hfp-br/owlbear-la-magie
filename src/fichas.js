@@ -8,8 +8,11 @@ const LINHA = "linha:"; // condição da ficha que perdeu o vínculo com a lista
 /** Fichas que esta conta enxerga: a própria, ou todas para o Mestre. */
 export const listarFichas = async () => ok(await sbJogadores.from("fichas").select("id,nome_personagem"))
   .map(f => ({ tipo: "jogador", id: f.id, nome: f.nome_personagem?.trim() || f.id })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-export const listarNpcs = async () => ok(await sbMestre.from("npcs").select("id,nome"))
-  .map(n => ({ tipo: "npc", id: n.id, nome: n.nome || "NPC sem nome" })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+export const listarNpcs = async () => ok(await sbMestre.from("npcs").select("id,nome,multiplo:dados->combate_multiplo"))
+  .map(n => ({ tipo: "npc", id: n.id, nome: n.nome || "NPC sem nome", copia: n.multiplo === true })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+export const listarMonstros = async () => ok(await sbMestre.from("monstros").select("id,nome"))
+  .map(m => ({ tipo: "monstro", id: m.id, nome: m.nome || "Monstro sem nome", copia: true })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
 /** Estado atual das fichas pedidas: Map(id -> { nome, pv, pm, condicoes }). Só traz o que a conta pode ler. */
 export async function lerFichas(ids) {
@@ -45,7 +48,13 @@ export async function lerNpcs(ids) {
   return new Map(npcs.map(n => [n.id, estadoDoNpc(n, resumos.find(r => r.npc_id === n.id)?.pv_max)]));
 }
 
-export const lerVinculo = async v => (await (v.tipo === "npc" ? lerNpcs : lerFichas)([v.id])).get(v.id) ?? null;
+async function lerMonstros(ids) {
+  const l = ok(await sbMestre.from("monstros").select("id,nome,ficha:dados->ficha").in("id", ids));
+  return new Map(l.map(m => [m.id, { nome: m.nome || "Monstro sem nome", pv: vidaDaFicha(m.ficha ?? {}, m.ficha?.vida_maxima), pm: manaDaFicha(null) }]));
+}
+
+const LEITORES = { jogador: lerFichas, npc: lerNpcs, monstro: lerMonstros };
+export const lerVinculo = async v => (await LEITORES[v.tipo]([v.id])).get(v.id) ?? null;
 
 async function mudarFicha(id, a) {
   if (a.tipo === "por" || a.tipo === "tirar") {

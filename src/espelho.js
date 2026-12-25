@@ -34,7 +34,7 @@ export function iniciarEspelho() {
   aoMudarConta(reavaliar);
 
   return itens => {
-    ligados = itens.filter(i => ehToken(i) && lerEstado(i).vinculo);
+    ligados = itens.filter(i => ehToken(i) && lerEstado(i).vinculo && !lerEstado(i).vinculo.copia);
     const nova = JSON.stringify(ligados.map(i => [i.id, lerEstado(i).vinculo.id]));
     if (nova === assinatura) return;
     assinatura = nova;

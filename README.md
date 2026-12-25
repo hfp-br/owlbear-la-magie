@@ -23,7 +23,8 @@ Todo push na `main` testa, gera e publica no GitHub Pages.
 ## Ajustes
 
 - Edição na ficha dentro do Owlbear: `FICHA_SO_EM_JOGO` em `src/config.js`.
-- Modo livre ou combate: botão La Magie na barra do Owlbear, só o Mestre muda. Só mostra ou esconde as barras.
+- Botão La Magie na barra do Owlbear (Mestre): modo livre ou combate mostra ou esconde as barras, outra chave faz o mesmo com as condições, e a lista de fichas liga tokens em série.
+- Monstro, e NPC marcado como "cópias" no combate do site, dá só os valores iniciais: cada token tem a própria vida.
 
 ## Como funciona
 

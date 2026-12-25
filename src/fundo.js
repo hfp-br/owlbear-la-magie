@@ -13,7 +13,7 @@ const MARCA = "com.lamagie.tokens/peca";
 const Z = { ret: 1, selo: 2, texto: 3 };
 
 const desenhados = new Map(); // id do token -> { assinatura, pecas: Map(slot -> item local) }
-let papel = "PLAYER", dpi = 150, pronta = false, modo = "combate";
+let papel = "PLAYER", dpi = 150, pronta = false, sala = { modo: "combate", condicoes: true };
 let espelho = () => {};
 let pendente = false, rodando = false;
 
@@ -35,7 +35,7 @@ function montar(peca, token, ordem) {
   )).position(pos).build();
 }
 
-const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, dpi, modo]);
+const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, dpi, sala]);
 
 async function desenhar() {
   const todos = await OBR.scene.items.getItems();
@@ -53,7 +53,7 @@ async function desenhar() {
     const antes = desenhados.get(token.id);
     if (antes?.assinatura === assinatura) continue;
     const pecas = new Map();
-    pecasDoToken(caixaDoToken(token, dpi), lerEstado(token), papel === "GM", dpi, modo).forEach((p, i) => {
+    pecasDoToken(caixaDoToken(token, dpi), lerEstado(token), papel === "GM", dpi, sala).forEach((p, i) => {
       const item = montar(p, token, i);
       const velho = antes?.pecas.get(p.slot);
       if (velho) { item.id = velho.id; trocar.set(item.id, item); } else criar.push(item);
@@ -145,9 +145,9 @@ OBR.onReady(async () => {
     onClick: contexto => abrirFicha(contexto.items[0]),
   });
 
-  [papel, { modo }] = await Promise.all([OBR.player.getRole(), lerSala()]);
+  [papel, sala] = await Promise.all([OBR.player.getRole(), lerSala()]);
   espelho = iniciarEspelho();
-  aoMudarSala(s => { if (s.modo !== modo) { modo = s.modo; agendar(); } });
+  aoMudarSala(s => { sala = s; agendar(); });
   OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; agendar(); } });
   OBR.scene.items.onChange(() => agendar());
   OBR.scene.grid.onChange(g => { if (g.dpi !== dpi) { dpi = g.dpi; agendar(); } });

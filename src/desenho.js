@@ -13,11 +13,11 @@ export function caixaDoToken(item, dpi) {
   return { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
 }
 
-/** `modo` da sala: em "livre" ninguém vê barras, nem o Mestre; as condições continuam. */
-export function pecasDoToken(caixa, estado, ehMestre, dpi, modo = "combate") {
+/** `sala`: em modo "livre" ninguém vê barras, nem o Mestre; `condicoes` false esconde os selos. */
+export function pecasDoToken(caixa, estado, ehMestre, dpi, sala = { modo: "combate", condicoes: true }) {
   const pecas = [];
   const u = dpi * Math.min(2, Math.max(0.5, caixa.w / dpi));
-  const ve = modo === "livre" ? "nada" : oQueVe(estado, ehMestre);
+  const ve = sala.modo === "livre" ? "nada" : oQueVe(estado, ehMestre);
   const altura = u * 0.17, folga = u * 0.025, borda = u * 0.012;
 
   if (ve !== "nada") {
@@ -42,6 +42,7 @@ export function pecasDoToken(caixa, estado, ehMestre, dpi, modo = "combate") {
     });
   }
 
+  if (!sala.condicoes) return pecas;
   const lado = u * 0.27;
   const porLinha = Math.max(1, Math.floor((caixa.w + 0.001) / lado));
   const cabe = estado.condicoes.length > MAX_SELOS ? MAX_SELOS - 1 : estado.condicoes.length;

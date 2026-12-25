@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aplicarDelta, chaveDoNome, definirCampo, estadoVazio, normalizar, oQueVe, porCondicao, tirarCondicao, manaDaFicha, vidaDaFicha } from "../src/regras.js";
+import { aplicarDelta, chaveDoNome, definirCampo, estadoVazio, normalizar, oQueVe, porCondicao, tirarCondicao, manaDaFicha, paresPeloNome, vidaDaFicha } from "../src/regras.js";
 import { caixaDoToken, pecasDoToken } from "../src/desenho.js";
 
 const r = (atual, max, temp = 0) => ({ atual, max, temp });
@@ -51,7 +51,8 @@ test("peças: jogador não recebe números nem temporário ocultos", () => {
   e.visivel = "mestre";
   assert.deepEqual(slots(false), []);
   e.condicoes = [{ id: "a", nome: "Cego" }];
-  assert.deepEqual(pecasDoToken(caixa, e, true, 150, "livre").map(p => p.slot), ["cond-0"]);
+  assert.deepEqual(pecasDoToken(caixa, e, true, 150, { modo: "livre", condicoes: true }).map(p => p.slot), ["cond-0"]);
+  assert.deepEqual(pecasDoToken(caixa, e, true, 150, { modo: "livre", condicoes: false }), []);
 });
 test("muitas condições viram +N", () => {
   const e = { ...estadoVazio(), condicoes: Array.from({ length: 12 }, (_, i) => ({ id: String(i), nome: "C" + i })) };
@@ -69,5 +70,12 @@ test("lê vida e mana no formato das fichas do site", () => {
 });
 test("vínculo inválido some e temFicha acompanha", () => {
   assert.equal(normalizar({ vinculo: { tipo: "x", id: 1 } }).temFicha, false);
-  assert.deepEqual(normalizar({ vinculo: { tipo: "npc", id: "n1" } }).vinculo, { tipo: "npc", id: "n1", nome: "" });
+  assert.deepEqual(normalizar({ vinculo: { tipo: "npc", id: "n1" } }).vinculo, { tipo: "npc", id: "n1", nome: "", copia: false });
+  assert.equal(normalizar({ vinculo: { tipo: "monstro", id: "m" } }).vinculo.copia, true);
+});
+test("liga pelo nome só quando não há dúvida", () => {
+  const t = (nome, extra) => ({ nome, estado: { ...estadoVazio(), ...extra } });
+  const fichas = [{ id: 1, nome: "Goblin" }, { id: 2, nome: "Barão" }, { id: 3, nome: "Lobo" }, { id: 4, nome: "lobo" }];
+  const tokens = [t("Goblin 1"), t("goblin (2)"), t("BARAO"), t("Lobo"), t("Orc"), t("Goblin", { pv: r(5, 7) }), t("Goblin", { vinculo: { id: 9 } }), t("12")];
+  assert.deepEqual(paresPeloNome(tokens, fichas).map(([a, f]) => [a.nome, f.id]), [["Goblin 1", 1], ["goblin (2)", 1], ["BARAO", 2]]);
 });

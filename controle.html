@@ -10,12 +10,28 @@
 <main>
   <h1>La Magie</h1>
   <fieldset id="mestre" hidden>
-    <legend>Barras dos tokens</legend>
+    <legend>O que aparece nos tokens</legend>
     <label class="modo"><input type="radio" name="modo" value="livre"><span><b>Modo livre</b>Esconde vida e mana de todos os tokens.</span></label>
     <label class="modo"><input type="radio" name="modo" value="combate"><span><b>Modo combate</b>Mostra vida e mana, como definido em cada token.</span></label>
+    <label class="chave"><input type="checkbox" id="mostrarCondicoes"> Mostrar condições nos tokens</label>
   </fieldset>
+  <section id="fichas" hidden>
+    <strong>Fichas</strong>
+    <p id="alvo" class="fraco" role="status"></p>
+    <p id="aviso" role="alert" hidden></p>
+    <button type="button" id="peloNome" hidden></button>
+    <div id="tipos" role="group" aria-label="Tipo de ficha">
+      <button type="button" data-tipo="" aria-pressed="true">Todas</button>
+      <button type="button" data-tipo="jogador" aria-pressed="false">Jogadores</button>
+      <button type="button" data-tipo="npc" aria-pressed="false">NPCs</button>
+      <button type="button" data-tipo="monstro" aria-pressed="false">Monstros</button>
+    </div>
+    <input id="buscaFicha" type="search" placeholder="Buscar ficha" aria-label="Buscar ficha" autocomplete="off">
+    <div id="listaFichas"></div>
+    <p id="semFichas" class="fraco" hidden></p>
+  </section>
   <button type="button" id="minhaFicha" class="principal" hidden>Abrir minha ficha</button>
-  <section><strong>Conta do site</strong><div id="conta" class="conta"></div></section>
+  <section id="secaoConta"><strong>Conta do site</strong><div id="conta" class="conta"></div></section>
 </main>
 <script type="module" src="/src/controle.js"></script>
 </body>

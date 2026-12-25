@@ -3,14 +3,14 @@ import { buscarCodice, codiceGuardado, iconeDaCondicao } from "./codice.js";
 import { montarConta } from "./conta-ui.js";
 import { aoMudarConta } from "./conta.js";
 import { desligar, ehToken, executar, explicarErro, lerEstado, ligar, podeMudar } from "./dados.js";
-import { listarFichas, listarNpcs } from "./fichas.js";
+import { listarFichas, listarMonstros, listarNpcs } from "./fichas.js";
 import { abrirJanela, quemSou } from "./janelas.js";
 import { oQueVe, semAcento } from "./regras.js";
 
 const $ = s => document.querySelector(s);
 let ids = [], tokens = [], codice = codiceGuardado(), aberta = null;
 let eu = { ehMestre: false, meuId: "", contas: {}, minhasFichas: new Set() };
-let opcoes = { fichas: [], npcs: [] }, jogadores = [], pintarConta = () => {};
+let opcoes = { fichas: [], npcs: [], monstros: [] }, jogadores = [], pintarConta = () => {};
 
 const criar = (tag, props = {}, ...filhos) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -78,7 +78,7 @@ function pintarRecurso(secao, estados) {
   secao.querySelector(".resumo").textContent = escondido ? "valores ocultos" : varios ? `aplica nos ${estados.length}` : "";
   for (const campo of secao.querySelectorAll("[data-campo]")) {
     // com ficha ligada, quem calcula o máximo é a ficha
-    const daFicha = campo.dataset.campo === "max" && estados[0].vinculo !== null;
+    const daFicha = campo.dataset.campo === "max" && estados[0].vinculo !== null && !estados[0].vinculo.copia;
     campo.disabled = daFicha || !posso();
     campo.title = daFicha ? "O máximo vem da ficha" : "";
     // não atropela quem está digitando
@@ -137,11 +137,11 @@ function pintarLigacao(estados) {
   const s = $("#vinculo");
   if (document.activeElement !== s) {
     const grupo = (label, itens) => itens.length ? [Object.assign(criar("optgroup", { label }, ...itens.map(o => criar("option", { value: chaveDe(o), textContent: o.nome }))))] : [];
-    const lista = [...opcoes.fichas, ...opcoes.npcs];
+    const lista = Object.values(opcoes).flat();
     s.replaceChildren(criar("option", { value: "", textContent: "nenhuma (valores só no token)" }),
       // a ligação atual aparece mesmo sem login para listar as fichas
       ...(v && !lista.some(o => chaveDe(o) === chaveDe(v)) ? [criar("option", { value: chaveDe(v), textContent: v.nome })] : []),
-      ...grupo("Jogadores", opcoes.fichas), ...grupo("NPCs", opcoes.npcs));
+      ...grupo("Jogadores", opcoes.fichas), ...grupo("NPCs", opcoes.npcs), ...grupo("Monstros", opcoes.monstros));
     s.value = chaveDe(v);
   }
 
@@ -180,11 +180,13 @@ async function atualizar(itens) {
 
 async function mudouConta() {
   eu = await quemSou();
-  const [fichas, npcs] = await Promise.all([
+  const doMestre = eu.ehMestre && eu.contas.npcs;
+  const [fichas, npcs, monstros] = await Promise.all([
     eu.contas.jogadores ? listarFichas().catch(() => []) : [],
-    eu.ehMestre && eu.contas.npcs ? listarNpcs().catch(() => []) : [],
+    doMestre ? listarNpcs().catch(() => []) : [],
+    doMestre ? listarMonstros().catch(() => []) : [],
   ]);
-  opcoes = { fichas, npcs };
+  opcoes = { fichas, npcs, monstros };
   pintarConta();
   pintar();
 }
@@ -196,9 +198,9 @@ OBR.onReady(async () => {
   $("#busca").onkeydown = ev => { if (ev.key === "Enter" && $("#busca").value.trim()) $("#lista button")?.click(); };
   $("#visivel").onchange = ev => gravar({ tipo: "visivel", valor: ev.target.value });
   $("#vinculo").onchange = ev => {
-    const novo = [...opcoes.fichas, ...opcoes.npcs].find(o => chaveDe(o) === ev.target.value);
+    const novo = Object.values(opcoes).flat().find(o => chaveDe(o) === ev.target.value);
     ev.target.blur();
-    if (posso()) tentar(() => novo ? ligar(tokens[0], novo) : desligar(tokens[0]));
+    if (posso()) tentar(() => novo ? ligar([tokens[0]], novo) : desligar(tokens[0]));
   };
   $("#dono").onchange = ev => {
     const id = ev.target.value;

@@ -83,3 +83,21 @@ legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
 .janela-ficha iframe { flex: 1; width: 100%; border: 0; background: #14120f; }
 #aviso { background: #5b211d; border-radius: 6px; padding: 7px 8px; }
 @media (prefers-reduced-motion: reduce) { .barra span, #adicionar summary::after { transition: none !important; } }
+
+/* botão La Magie */
+.chave { display: flex; align-items: center; gap: 8px; color: var(--texto); font-size: 16px; padding: 4px 2px; cursor: pointer; }
+.chave input { width: 17px; height: 17px; margin: 0; accent-color: var(--ouro); }
+#mestre { order: 1; }
+#secaoConta.primeiro { order: 2; }
+#fichas { order: 3; }
+#secaoConta { order: 4; }
+#tipos { display: grid; grid-template-columns: repeat(4, auto); gap: 5px; }
+#tipos button { padding: 5px 4px; font-size: 14px; }
+#tipos [aria-pressed=true] { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }
+#listaFichas { display: grid; gap: 4px; max-height: 300px; overflow-y: auto; }
+#listaFichas button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; font-size: 15px; }
+#listaFichas button:disabled { opacity: 1; }
+#listaFichas button:disabled:hover { border-color: var(--linha); }
+#listaFichas span { overflow-wrap: anywhere; }
+#listaFichas small { flex: none; color: var(--apagado); font-size: 13px; }
+#listaFichas .atual { border-color: var(--ouro); background: #4a3a22; }
