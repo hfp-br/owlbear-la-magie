@@ -9,9 +9,9 @@ export const ID_FICHA = "com.lamagie.tokens/ficha-janela";
 /** Quem é a pessoa deste navegador, para decidir o que ela pode mexer. */
 export async function quemSou() {
   const [papel, c] = await Promise.all([OBR.player.getRole(), contas()]);
-  const ehMestre = papel === "GM";
+  const ehMestre = c.mestre;
   const minhas = !ehMestre && c.jogadores ? await listarFichas().catch(() => []) : [];
-  return { ehMestre, meuId: OBR.player.id, contas: c, minhasFichas: new Set(minhas.map(f => f.id)) };
+  return { ehMestre, gm: papel === "GM", meuId: OBR.player.id, contas: c, minhasFichas: new Set(minhas.map(f => f.id)) };
 }
 
 export async function abrirJanela({ tipo, id = "", nome = "" }) {

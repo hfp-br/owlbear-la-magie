@@ -11,10 +11,12 @@ import { aoMudarSala, lerSala, mudarSala } from "./sala.js";
 
 const $ = s => document.querySelector(s);
 const TIPOS = { jogador: "Jogador", npc: "NPC", monstro: "Monstro" };
-let fichas = [], tokens = [], selecao = [], tipo = "", falhou = false, ocupado = false;
+let fichas = [], tokens = [], selecao = [], tipo = "", falhou = false, souMestre = false, ocupado = false;
 
 const nomeDo = t => t.text?.plainText || t.name;
-const escolhidos = () => tokens.filter(t => selecao.includes(t.id));
+// quem não é o Mestre do site só liga os próprios tokens
+const meus = () => souMestre ? tokens : tokens.filter(t => t.createdUserId === OBR.player.id);
+const escolhidos = () => meus().filter(t => selecao.includes(t.id));
 
 function pintarSala({ modo, condicoes }) {
   document.querySelectorAll("[name=modo]").forEach(r => { r.checked = r.value === modo; });
@@ -22,11 +24,11 @@ function pintarSala({ modo, condicoes }) {
 }
 
 /* ---------- Ligar fichas em série ---------- */
-const pares = () => paresPeloNome(tokens.map(t => ({ item: t, nome: nomeDo(t), estado: lerEstado(t) })), fichas);
+const pares = () => paresPeloNome(meus().map(t => ({ item: t, nome: nomeDo(t), estado: lerEstado(t) })), fichas);
 
 function pintarFichas() {
   const alvo = escolhidos();
-  $("#alvo").textContent = !alvo.length ? "Selecione um ou mais tokens no mapa e clique na ficha deles."
+  $("#alvo").textContent = !alvo.length ? `Selecione um ou mais tokens ${souMestre ? "" : "seus "}no mapa e clique na ficha deles.`
     : alvo.length === 1 ? `Clique na ficha de ${nomeDo(alvo[0])}.` : `Clique na ficha destes ${alvo.length} tokens.`;
   const n = pares().length;
   $("#peloNome").hidden = !n;
@@ -68,8 +70,9 @@ async function fazer(acao) {
 
 async function carregarFichas() {
   const c = await contas();
+  souMestre = c.mestre;
   // sem as duas contas, o login aparece também na aba das fichas
-  document.body.classList.toggle("faltaConta", !c.jogadores || !c.npcs);
+  document.body.classList.toggle("faltaConta", !c.jogadores || (c.mestre && !c.npcs));
   const r = await Promise.allSettled([c.jogadores ? listarFichas() : [], c.npcs ? listarNpcs() : [], c.npcs ? listarMonstros() : []]);
   falhou = r.some(x => x.status === "rejected");
   fichas = r.flatMap(x => x.value ?? []);
@@ -115,7 +118,7 @@ async function iniciarMestre() {
 OBR.onReady(async () => {
   const ehMestre = await OBR.player.getRole() === "GM";
   const mudou = ehMestre ? carregarFichas : async () => { $("#minhaFicha").hidden = !(await contas()).jogadores; };
-  const pintarConta = montarConta($("#conta"), { ehMestre, aoMudar: mudou });
+  const pintarConta = montarConta($("#conta"), { gm: ehMestre, aoMudar: mudou });
   $("#minhaFicha").onclick = () => abrirJanela({ tipo: "jogador", nome: "Minha ficha" });
   OBR.viewport.getHeight().then(h => OBR.action.setHeight(Math.max(430, Math.min(ehMestre ? 760 : 600, h - 100))));
   if (ehMestre) await iniciarMestre();

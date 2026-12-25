@@ -2,6 +2,7 @@
 import OBR from "@owlbear-rodeo/sdk";
 import { iconeDaCondicao } from "./codice.js";
 import * as combate from "./combate.js";
+import { aoMudarConta, contas } from "./conta.js";
 import { ehToken, lerEstado } from "./dados.js";
 import { lerNumero, ordenar } from "./iniciativa.js";
 import { oQueVe } from "./regras.js";
@@ -12,7 +13,7 @@ const criar = (tag, props = {}, ...filhos) => { const e = Object.assign(document
 
 export async function montarIniciativa({ ehMestre }) {
   const meuId = OBR.player.id;
-  let itens = [], selecao = [], atual = null, pessoas = [], confirmar = 0;
+  let itens = [], selecao = [], atual = null, pessoas = [], confirmar = 0, souMestre = false;
 
   const meu = p => p.item.createdUserId === meuId;
   const visivel = p => ehMestre || p.item.visible;
@@ -49,7 +50,7 @@ export async function montarIniciativa({ ehMestre }) {
   }
 
   function linha(p) {
-    const e = lerEstado(p.item), ve = oQueVe(e, ehMestre), possoRolar = !ehMestre && meu(p) && p.valor === null && temMestre();
+    const e = lerEstado(p.item), ve = oQueVe(e, souMestre), possoRolar = !ehMestre && meu(p) && p.valor === null && temMestre();
     const li = criar("li", { className: [atual?.vez === p.id && "vez", ehMestre && !p.item.visible && "oculto", ve === "tudo" && e.pv.max && !e.pv.atual && "caido"].filter(Boolean).join(" ") });
     if (atual?.vez === p.id) li.setAttribute("aria-current", "true");
     li.append(ehMestre || possoRolar
@@ -124,6 +125,10 @@ export async function montarIniciativa({ ehMestre }) {
   }
   [pessoas, selecao] = await Promise.all([OBR.party.getPlayers(), OBR.player.getSelection().then(s => s ?? [])]);
   await lerCena();
+  // vida escondida só aparece para o Mestre do site
+  const verConta = async () => { souMestre = (await contas()).mestre; pintar(); };
+  aoMudarConta(verConta);
+  verConta();
   OBR.scene.onReadyChange(lerCena);
   OBR.scene.items.onChange(l => { itens = l; pintar(); });
   combate.aoMudarCombate(c => { atual = c; pintar(); });

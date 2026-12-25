@@ -9,7 +9,7 @@ import { oQueVe, semAcento } from "./regras.js";
 
 const $ = s => document.querySelector(s);
 let ids = [], tokens = [], codice = codiceGuardado(), aberta = null;
-let eu = { ehMestre: false, meuId: "", contas: {}, minhasFichas: new Set() };
+let eu = { ehMestre: false, gm: false, meuId: "", contas: {}, minhasFichas: new Set() };
 let opcoes = { fichas: [], npcs: [], monstros: [] }, jogadores = [], pintarConta = () => {};
 
 const criar = (tag, props = {}, ...filhos) => {
@@ -214,14 +214,14 @@ OBR.onReady(async () => {
   if (!ids.length) ids = await OBR.player.getSelection() ?? [];
   [eu, jogadores] = await Promise.all([quemSou(), OBR.party.getPlayers()]);
   await atualizar();
-  pintarConta = montarConta($("#conta"), { ehMestre: eu.ehMestre, compacto: true, aoMudar: mudouConta });
+  pintarConta = montarConta($("#conta"), { gm: eu.gm, compacto: true, aoMudar: mudouConta });
   OBR.scene.items.onChange(atualizar);
   OBR.party.onChange(p => { jogadores = p; pintar(); });
   OBR.player.onChange(p => {
     const nova = p.selection ?? [];
     // seleção vazia = janela fechando; manter os ids deixa o último campo editado salvar
     if (nova.length) ids = nova;
-    if ((p.role === "GM") !== eu.ehMestre) mudouConta();
+    if ((p.role === "GM") !== eu.gm) mudouConta();
     atualizar();
   });
   aoMudarConta(mudouConta);

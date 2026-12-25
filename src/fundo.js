@@ -5,6 +5,7 @@ import { iconeDaCondicao } from "./codice.js";
 import { CHAVE, ehToken, lerEstado, temEstado } from "./dados.js";
 import { aoMudarCombate, atenderPedidos, lerCombate, nomeDoToken } from "./combate.js";
 import { anelDaVez, caixaDoToken, pecasDoToken } from "./desenho.js";
+import { aoMudarConta, contas } from "./conta.js";
 import { iniciarEspelho } from "./espelho.js";
 import { abrirFicha } from "./janelas.js";
 import { aoMudarSala, lerSala } from "./sala.js";
@@ -14,7 +15,7 @@ const MARCA = "com.lamagie.tokens/peca";
 const Z = { anel: 0, ret: 1, selo: 2, texto: 3 };
 
 const desenhados = new Map(); // id do token -> { assinatura, pecas: Map(slot -> item local) }
-let papel = "PLAYER", dpi = 150, pronta = false, sala = { modo: "combate", condicoes: true };
+let papel = "PLAYER", souMestre = false, dpi = 150, pronta = false, sala = { modo: "combate", condicoes: true };
 let espelho = () => {}, combate = null;
 let pendente = false, rodando = false;
 
@@ -39,7 +40,7 @@ function montar(peca, token, ordem) {
   )).position(pos).build();
 }
 
-const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, dpi, sala, combate?.vez === t.id]);
+const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, souMestre, dpi, sala, combate?.vez === t.id]);
 
 async function desenhar() {
   const todos = await OBR.scene.items.getItems();
@@ -58,7 +59,7 @@ async function desenhar() {
     if (antes?.assinatura === assinatura) continue;
     const pecas = new Map();
     const caixa = caixaDoToken(token, dpi);
-    const lista = pecasDoToken(caixa, lerEstado(token), papel === "GM", dpi, sala);
+    const lista = pecasDoToken(caixa, lerEstado(token), souMestre, dpi, sala);
     if (combate?.vez === token.id) lista.push(anelDaVez(caixa, dpi));
     lista.forEach((p, i) => {
       const item = montar(p, token, i);
@@ -167,6 +168,8 @@ OBR.onReady(async () => {
 
   [papel, sala] = await Promise.all([OBR.player.getRole(), lerSala()]);
   espelho = iniciarEspelho();
+  const verConta = async () => { const { mestre } = await contas(); if (mestre !== souMestre) { souMestre = mestre; agendar(); } };
+  aoMudarConta(verConta);
   aoMudarSala(s => { sala = s; agendar(); });
   OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; agendar(); } });
   OBR.scene.items.onChange(() => agendar());

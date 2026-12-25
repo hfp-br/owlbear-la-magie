@@ -10,9 +10,26 @@ export const sbMestre = createClient("https://deugjkzscsbmpahlrlpr.supabase.co",
 const usuario = async sb => (await sb.auth.getSession()).data.session?.user ?? null;
 const apelido = u => u?.email?.split("@")[0] ?? "";
 
+// Mestre é quem o site reconhece (eh_mestre), não quem tem cargo de GM no Owlbear:
+// jogadores recebem esse cargo só para montar mapas.
+const respostas = new Map(); // id do usuário -> promessa
+function confirmarMestre(id) {
+  if (!respostas.has(id)) respostas.set(id, (async () => {
+    for (let i = 0; i < 3; i++) {
+      const { data, error } = await sbJogadores.rpc("eh_mestre");
+      if (!error) return data === true;
+      await new Promise(r => setTimeout(r, 600 * (i + 1)));
+    }
+    respostas.delete(id); // sem resposta do site: esconde agora e pergunta de novo depois
+    return false;
+  })());
+  return respostas.get(id);
+}
+
+/** `mestre`: a conta é de Mestre no site. */
 export async function contas() {
   const [j, m] = await Promise.all([usuario(sbJogadores), usuario(sbMestre)]);
-  return { jogadores: j && { id: j.id, nome: apelido(j) }, npcs: m && { id: m.id, nome: apelido(m) } };
+  return { jogadores: j && { id: j.id, nome: apelido(j) }, npcs: m && { id: m.id, nome: apelido(m) }, mestre: j ? await confirmarMestre(j.id) : false };
 }
 
 async function tentar(sb, emails, password) {
