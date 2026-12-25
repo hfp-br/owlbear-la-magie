@@ -117,7 +117,18 @@ OBR.onReady(async () => {
         ],
       },
     }],
-    embed: { url: `${base}painel.html`, height: 330 },
+    // Janela própria: a largura do menu do token é fixa e estreita demais para o painel.
+    async onClick(contexto, elemento) {
+      const alturaTela = await OBR.viewport.getHeight();
+      const ids = contexto.items.map(i => i.id).join(",");
+      await OBR.popover.open({
+        id: "com.lamagie.tokens/painel",
+        url: `${base}painel.html?ids=${encodeURIComponent(ids)}`,
+        width: 400,
+        height: Math.max(320, Math.min(680, alturaTela - 100)),
+        anchorElementId: elemento,
+      });
+    },
   });
 
   papel = await OBR.player.getRole();

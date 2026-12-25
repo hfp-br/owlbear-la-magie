@@ -28,7 +28,7 @@ class Cliente {
   abrir(url, classe, pai) {
     const f = document.createElement("iframe"), ref = crypto.randomUUID();
     f.className = classe;
-    f.src = `${url}?obrref=${btoa(`${location.origin} sala`)}`;
+    f.src = `${url}${url.includes("?") ? "&" : "?"}obrref=${btoa(`${location.origin} sala`)}`;
     this.quadros.set(ref, { f, assinaturas: new Set() });
     f.onload = () => f.contentWindow.postMessage({ id: "OBR_READY", data: { ref, userId: this.id } }, "*");
     pai.append(f);
@@ -43,13 +43,19 @@ class Cliente {
     const menu = this.el.querySelector(".menu");
     for (const [ref, q] of this.quadros) if (q.f.className === "painel") { q.f.remove(); this.quadros.delete(ref); }
     const pode = ids.every(id => this.papel === "GM" || itens.find(i => i.id === id).createdUserId === this.id);
-    if (ids.length && pode && this.menu) this.abrir(new URL(this.menu.embed.url).pathname, "painel", menu);
+    if (ids.length && pode && this.menu) {
+      const fundo = [...this.quadros.values()].find(q => q.f.className === "fundo");
+      const context = copia({ items: itens.filter(i => ids.includes(i.id)), selectionBounds: {} });
+      fundo.f.contentWindow.postMessage({ id: "OBR_CONTEXT_MENU_EVENT_CLICK", data: { id: this.menu.id, elementId: "x", context } }, "*");
+    }
     this.desenhar();
   }
   responder(id, d, q) {
     const r = {
       OBR_PLAYER_GET_ROLE: () => ({ role: this.papel }),
       OBR_PLAYER_GET_SELECTION: () => ({ selection: this.selecao }),
+      OBR_VIEWPORT_GET_HEIGHT: () => ({ height: 900 }),
+      OBR_POPOVER_OPEN: () => { const u = new URL(d.url); this.abrir(u.pathname + u.search, "painel", this.el.querySelector(".menu")); return {}; },
       OBR_SCENE_IS_READY: () => ({ ready: true }),
       OBR_SCENE_GRID_GET_DPI: () => ({ dpi: DPI }),
       OBR_CONTEXT_MENU_CREATE: () => { this.menu = d; return {}; },

@@ -5,33 +5,35 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--painel); color: var(--texto); font: 14px/1.35 "Alegreya Sans", system-ui, sans-serif; scrollbar-color: #6b5640 transparent; scrollbar-width: thin; }
-main { padding: 10px; display: grid; gap: 12px; }
-h1 { margin: 0; font: 600 15px/1.2 Cinzel, Georgia, serif; color: var(--ouro-vivo); overflow-wrap: anywhere; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--painel); color: var(--texto); font: 16px/1.4 "Alegreya Sans", system-ui, sans-serif; scrollbar-color: #6b5640 transparent; scrollbar-width: thin; }
+main { min-height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+h1 { margin: 0; font: 600 19px/1.2 Cinzel, Georgia, serif; color: var(--ouro-vivo); overflow-wrap: anywhere; }
 p { margin: 0; }
 #semToken { padding: 10px; }
 strong { color: var(--ouro); }
-section { display: grid; gap: 6px; min-width: 0; }
+section { display: grid; gap: 8px; min-width: 0; }
+section:last-of-type { flex: 1; align-content: start; }
 input, select, button { font: inherit; color: inherit; min-width: 0; }
-input, select { background: #17140f; border: 1px solid var(--linha); border-radius: 6px; padding: 4px 6px; }
-button { background: var(--painel-2); border: 1px solid var(--linha); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+input, select { background: #17140f; border: 1px solid var(--linha); border-radius: 6px; padding: 6px 8px; }
+button { background: var(--painel-2); border: 1px solid var(--linha); border-radius: 6px; padding: 7px 10px; cursor: pointer; }
 button:hover { border-color: var(--ouro); }
 :focus-visible { outline: 2px solid var(--ouro-vivo); outline-offset: 1px; }
-.fraco, .resumo, label { color: var(--apagado); font-size: 13px; }
+.fraco, .resumo, label { color: var(--apagado); font-size: 14px; }
 
 .linha { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .campos { display: flex; align-items: center; gap: 3px; }
-.campos input { width: 40px; padding: 3px 2px; text-align: center; color: var(--texto); font-variant-numeric: tabular-nums; }
-.campos label { margin-left: 5px; }
-.campos label input { width: 32px; }
+.campos input { width: 60px; padding: 5px 3px; text-align: center; color: var(--texto); font-variant-numeric: tabular-nums; }
+.campos label { margin-left: 12px; }
+.campos label input { width: 48px; }
 .campos i { font-style: normal; color: var(--apagado); }
 .varios .campos, .varios .barra { display: none; }
-.barra { display: flex; height: 7px; border-radius: 4px; overflow: hidden; background: #14120f; }
+.barra { display: flex; height: 9px; border-radius: 4px; overflow: hidden; background: #14120f; }
 .barra span { transition: width .2s ease-out; }
 [data-recurso=pv] .cheio { background: var(--pv); }
 [data-recurso=pm] .cheio { background: var(--pm); }
 .extra { background: var(--temp); }
-.acao { display: grid; grid-template-columns: 1fr 52px 1fr; gap: 5px; }
+.acao { display: grid; grid-template-columns: 1fr 84px 1fr; gap: 8px; }
 .acao button { padding-inline: 2px; }
 .valor { text-align: center; }
 [data-recurso=pv] .gastar { background: #6d2421; border-color: #a3443e; }
@@ -43,11 +45,11 @@ button:hover { border-color: var(--ouro); }
 .ficha-cond button { border: 0; background: none; border-radius: 999px; padding: 3px 4px; display: flex; align-items: center; gap: 5px; }
 .ficha-cond .tirar { min-width: 26px; justify-content: center; font-size: 17px; line-height: 1; color: var(--apagado); }
 .ficha-cond .tirar:hover { color: #ff9c8f; }
-img { width: 20px; height: 20px; flex: none; }
-#descricao { background: #17140f; border-radius: 6px; padding: 7px 8px; font-size: 13px; }
+img { width: 24px; height: 24px; flex: none; }
+#descricao { background: #17140f; border-radius: 6px; padding: 9px 11px; font-size: 15px; }
 #busca { width: 100%; }
-#lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 4px; max-height: 150px; overflow-y: auto; }
-#lista button { display: flex; align-items: center; gap: 5px; text-align: left; padding: 4px 5px; font-size: 13px; }
+#lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 190px; overflow-y: auto; }
+#lista button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px 8px; font-size: 15px; }
 #visibilidade { display: grid; gap: 4px; }
 #visibilidade select { width: 100%; color: var(--texto); }
 #aviso { background: #5b211d; border-radius: 6px; padding: 7px 8px; }

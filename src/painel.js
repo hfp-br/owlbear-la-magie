@@ -138,7 +138,9 @@ OBR.onReady(async () => {
   $("#visivel").onchange = ev => { const visivel = ev.target.value; gravar(e => ({ ...e, visivel })); };
 
   ehMestre = await OBR.player.getRole() === "GM";
-  ids = await OBR.player.getSelection() ?? [];
+  // os ids do endereço são os tokens do clique; valem até a seleção mudar
+  ids = new URLSearchParams(location.search).get("ids")?.split(",").filter(Boolean) ?? [];
+  if (!ids.length) ids = await OBR.player.getSelection() ?? [];
   await atualizar();
   OBR.scene.items.onChange(atualizar);
   OBR.player.onChange(p => {
