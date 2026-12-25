@@ -34,6 +34,6 @@ function manifestoOwlbear() {
 export default defineConfig({
   base: process.env.BASE_PLUGIN || "/",
   plugins: [manifestoOwlbear()],
-  server: { port: 5190, strictPort: true, cors: { origin: ["https://www.owlbear.rodeo", "https://owlbear.rodeo", /^http:\/\/localhost(:\d+)?$/] } },
+  server: { port: 5190, strictPort: true, cors: { origin: [/^https:\/\/([a-z0-9-]+\.)?owlbear\.rodeo$/, /^http:\/\/localhost(:\d+)?$/] } },
   build: { rollupOptions: { input: ["fundo.html", "painel.html"] } },
 });
