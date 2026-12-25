@@ -11,6 +11,7 @@ let itens = [
   token("t2", "Goblin", 525, 225, "#7a8a3a"),
   token("t3", "Dragão", 450, 600, "#8c3b3b", 2),
 ];
+let sala = {};
 const clientes = [];
 const copia = v => JSON.parse(JSON.stringify(v));
 
@@ -24,6 +25,7 @@ class Cliente {
     this.svg = this.el.querySelector("svg");
     this.svg.onpointerdown = e => { if (e.target === this.svg) this.selecionar([]); };
     this.abrir("/fundo.html", "fundo", this.el);
+    this.abrir("/controle.html", "controle", this.el);
   }
   abrir(url, classe, pai) {
     const f = document.createElement("iframe"), ref = crypto.randomUUID();
@@ -42,8 +44,7 @@ class Cliente {
     this.avisar("OBR_PLAYER", "OBR_PLAYER_EVENT_CHANGE", { player: this.jogador() });
     const menu = this.el.querySelector(".menu");
     for (const [ref, q] of this.quadros) if (q.f.className === "painel") { q.f.remove(); this.quadros.delete(ref); }
-    const pode = ids.every(id => this.papel === "GM" || itens.find(i => i.id === id).createdUserId === this.id);
-    if (ids.length && pode && this.menu) {
+    if (ids.length && this.menu) {
       const fundo = [...this.quadros.values()].find(q => q.f.className === "fundo");
       const context = copia({ items: itens.filter(i => ids.includes(i.id)), selectionBounds: {} });
       fundo.f.contentWindow.postMessage({ id: "OBR_CONTEXT_MENU_EVENT_CLICK", data: { id: this.menu.id, elementId: "x", context } }, "*");
@@ -54,11 +55,18 @@ class Cliente {
     const r = {
       OBR_PLAYER_GET_ROLE: () => ({ role: this.papel }),
       OBR_PLAYER_GET_SELECTION: () => ({ selection: this.selecao }),
+      OBR_VIEWPORT_GET_WIDTH: () => ({ width: 1300 }),
+      OBR_ROOM_GET_METADATA: () => ({ metadata: sala }),
+      OBR_ROOM_SET_METADATA: () => { sala = { ...sala, ...d.update }; for (const c of clientes) c.avisar("OBR_ROOM_METADATA", "OBR_ROOM_METADATA_EVENT_CHANGE", { metadata: sala }); return {}; },
+      OBR_PARTY_GET_PLAYERS: () => ({ players: clientes.filter(c => c !== this).map(c => c.jogador()) }),
+      OBR_NOTIFICATION_SHOW: () => { this.notas = [...this.notas ?? [], d.message]; return { id: "n" }; },
+      OBR_MODAL_OPEN: () => { const u = new URL(d.url); this.abrir(u.pathname + u.search, "janela", document.body); return {}; },
+      OBR_MODAL_CLOSE: () => { for (const [k, x] of this.quadros) if (x.f.className === "janela") { x.f.remove(); this.quadros.delete(k); } return {}; },
       OBR_VIEWPORT_GET_HEIGHT: () => ({ height: 900 }),
       OBR_POPOVER_OPEN: () => { const u = new URL(d.url); this.abrir(u.pathname + u.search, "painel", this.el.querySelector(".menu")); return {}; },
       OBR_SCENE_IS_READY: () => ({ ready: true }),
       OBR_SCENE_GRID_GET_DPI: () => ({ dpi: DPI }),
-      OBR_CONTEXT_MENU_CREATE: () => { this.menu = d; return {}; },
+      OBR_CONTEXT_MENU_CREATE: () => { if (d.id.endsWith("/menu")) this.menu = d; return {}; },
       OBR_SCENE_ITEMS_GET_ALL_ITEMS: () => ({ items: itens }),
       OBR_SCENE_ITEMS_GET_ITEMS: () => ({ items: itens.filter(i => d.ids.includes(i.id)) }),
       OBR_SCENE_ITEMS_UPDATE_ITEMS: () => {

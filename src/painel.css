@@ -13,7 +13,6 @@ p { margin: 0; }
 #semToken { padding: 10px; }
 strong { color: var(--ouro); }
 section { display: grid; gap: 8px; min-width: 0; }
-section:last-of-type { flex: 1; align-content: start; }
 input, select, button { font: inherit; color: inherit; min-width: 0; }
 input, select { background: #17140f; border: 1px solid var(--linha); border-radius: 6px; padding: 6px 8px; }
 button { background: var(--painel-2); border: 1px solid var(--linha); border-radius: 6px; padding: 7px 10px; cursor: pointer; }
@@ -50,7 +49,30 @@ img { width: 24px; height: 24px; flex: none; }
 #busca { width: 100%; }
 #lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 190px; overflow-y: auto; }
 #lista button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px 8px; font-size: 15px; }
-#visibilidade { display: grid; gap: 4px; }
-#visibilidade select { width: 100%; color: var(--texto); }
+.campo { display: grid; gap: 4px; }
+.campo select { width: 100%; color: var(--texto); }
+.leitura .acao, .leitura .tirar, .leitura #busca, .leitura #lista, .leitura #nada { display: none; }
+.leitura .ficha-cond .nome { padding-right: 10px; }
+input:disabled { opacity: .75; border-color: transparent; }
+.principal { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }
+button:disabled { opacity: .6; cursor: default; }
+
+.conta { display: grid; gap: 8px; justify-items: start; }
+.conta details { width: 100%; }
+.conta summary { cursor: pointer; color: var(--ouro-vivo); padding: 4px 0; }
+.conta form { display: grid; gap: 8px; padding-top: 6px; }
+.conta .erro { color: #ff9c8f; font-size: 14px; }
+.conta .erro:empty { display: none; }
+
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
+.modo { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 8px; background: var(--painel-2); cursor: pointer; }
+.modo:has(:checked) { border-color: var(--ouro); background: #4a3a22; }
+.modo input { margin: 4px 0 0; accent-color: var(--ouro); }
+.modo b { display: block; color: var(--texto); font-size: 16px; }
+
+.janela-ficha { display: flex; flex-direction: column; }
+.janela-ficha header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+.janela-ficha iframe { flex: 1; width: 100%; border: 0; background: #14120f; }
 #aviso { background: #5b211d; border-radius: 6px; padding: 7px 8px; }
 @media (prefers-reduced-motion: reduce) { .barra span { transition: none; } }

@@ -1,8 +1,9 @@
 // Única porta de leitura e gravação do estado de um token.
-// Versão 1: tudo mora no metadata do token. Na versão 2, tokens com `fichaId`
-// passam a ler e gravar na ficha do site por aqui; painel e desenho não mudam.
+// Token solto: tudo mora no metadata do token. Token ligado a uma ficha: quem manda
+// é a ficha do site, e o metadata guarda uma cópia para todos verem as barras.
 import OBR from "@owlbear-rodeo/sdk";
-import { normalizar } from "./regras.js";
+import { lerVinculo, mudarVinculo } from "./fichas.js";
+import { aplicarAcao, normalizar } from "./regras.js";
 
 export const CHAVE = "com.lamagie.tokens/estado";
 
@@ -10,11 +11,69 @@ export const ehToken = item => item.type === "IMAGE" && ["CHARACTER", "MOUNT"].i
 export const temEstado = item => item.metadata[CHAVE] !== undefined;
 export const lerEstado = item => normalizar(item.metadata[CHAVE]);
 
+/** Jogador só mexe no token de que é dono no Owlbear, ou no ligado à própria ficha. */
+export const podeMudar = (item, { ehMestre, meuId, minhasFichas }) => {
+  const v = lerEstado(item).vinculo;
+  return ehMestre || item.createdUserId === meuId || (v?.tipo === "jogador" && minhasFichas.has(v.id));
+};
+
 /**
  * Aplica `mudar(estado)` em cada token. Com ids, parte do valor mais novo da cena.
- * Com itens já lidos, grava numa mensagem só: serve para quando o menu está fechando
- * e não daria tempo de esperar a leitura.
+ * Com itens já lidos, grava numa mensagem só: serve para quando a janela está
+ * fechando e não daria tempo de esperar a leitura.
  */
 export const mudarEstados = (idsOuItens, mudar) => OBR.scene.items.updateItems(idsOuItens, itens => {
-  for (const item of itens) if (ehToken(item)) item.metadata[CHAVE] = normalizar(mudar(normalizar(JSON.parse(JSON.stringify(item.metadata[CHAVE] ?? null)))));
+  for (const item of itens) if (ehToken(item)) item.metadata[CHAVE] = normalizar(mudar(normalizar(JSON.parse(JSON.stringify(item.metadata[CHAVE] ?? null))), item));
 });
+
+// Condições de NPC ficam no token: a ficha de NPC do site não guarda condições.
+const naFicha = (vinculo, acao) => vinculo && acao.tipo !== "visivel" && !(vinculo.tipo === "npc" && ["por", "tirar"].includes(acao.tipo));
+const soValores = ({ pv, pm, condicoes }) => ({ pv, pm, ...(condicoes && { condicoes }) });
+
+/** Copia valores de ficha para os tokens, mexendo só no que mudou. `valores`: Map("tipo:id" -> estado). */
+export async function espelhar(itens, valores) {
+  const diferentes = itens.filter(i => {
+    const e = lerEstado(i), v = e.vinculo && valores.get(`${e.vinculo.tipo}:${e.vinculo.id}`);
+    return v && JSON.stringify(normalizar({ ...e, ...soValores(v) })) !== JSON.stringify(e);
+  });
+  if (diferentes.length) await mudarEstados(diferentes.map(i => i.id), e => {
+    const v = e.vinculo && valores.get(`${e.vinculo.tipo}:${e.vinculo.id}`);
+    return v ? { ...e, ...soValores(v) } : e;
+  });
+}
+
+export async function executar(itens, acao, { direto = false } = {}) {
+  const ligados = itens.filter(i => naFicha(lerEstado(i).vinculo, acao));
+  const soltos = itens.filter(i => !ligados.includes(i));
+  const tarefas = [];
+  if (soltos.length) tarefas.push(mudarEstados(direto ? soltos : soltos.map(i => i.id), e => aplicarAcao(e, acao)));
+  // dois tokens da mesma ficha contam uma vez só
+  const vinculos = new Map(ligados.map(i => { const v = lerEstado(i).vinculo; return [`${v.tipo}:${v.id}`, v]; }));
+  for (const [chave, v] of vinculos) tarefas.push((async () => {
+    await mudarVinculo(v, acao);
+    const novo = await lerVinculo(v);
+    // sem permissão de mover o token, a cópia chega pelo cliente do Mestre
+    if (novo) await espelhar(ligados, new Map([[chave, novo]])).catch(() => {});
+  })());
+  const falhas = (await Promise.allSettled(tarefas)).filter(r => r.status === "rejected");
+  if (falhas.length) throw falhas[0].reason;
+}
+
+export async function ligar(item, vinculo) {
+  const valores = await lerVinculo(vinculo);
+  if (!valores) throw Object.assign(new Error("Ficha não encontrada"), { code: "42501" });
+  await mudarEstados([item.id], e => ({
+    ...e, ...soValores(valores), vinculo: { ...vinculo, nome: valores.nome },
+    // vida de NPC começa escondida dos jogadores; o Mestre abre se quiser
+    visivel: vinculo.tipo === "npc" ? "mestre" : e.visivel,
+  }));
+}
+export const desligar = item => mudarEstados([item.id], e => ({ ...e, vinculo: null }));
+
+export function explicarErro(erro) {
+  const c = erro?.code;
+  if (c === "PGRST202") return "Falta rodar o arquivo owlbear.sql no banco das fichas.";
+  if (c === "P0002") return "Esta ficha ainda não tem um recurso de PM.";
+  if (c === "42501" || c === "PGRST301") return "Sua conta não pode fazer isso nesta ficha. Confira o login ou se o Mestre liberou a condição.";
+  return "Não deu para salvar. Confira a conexão e se você pode mexer neste token.";
+}

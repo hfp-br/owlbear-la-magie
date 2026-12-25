@@ -3,11 +3,12 @@ import reserva from "./codice-reserva.json";
 import chaves from "./chaves-icones.json";
 import { chaveDoNome } from "./regras.js";
 
-const API = "https://drkcfrhjgkztdtneuofr.supabase.co/rest/v1";
-// Função de supabase/condicoes_owlbear.sql. Sem ela, só o Códice é legível sem login.
-const FONTES = [`${API}/rpc/condicoes_owlbear`, `${API}/condicoes?select=id,nome,descricao&origem=eq.compendio`];
+export const URL_PLAYERS = "https://drkcfrhjgkztdtneuofr.supabase.co";
+const API = `${URL_PLAYERS}/rest/v1`;
+// Função de supabase/owlbear.sql. Sem ela, só o Códice é legível sem login.
+const FONTES = [`${API}/rpc/condicoes_owlbear`, `${API}/condicoes?select=id,nome,descricao,liberada&origem=eq.compendio`];
 // chave pública (publishable), a mesma que o site já entrega ao navegador
-const CHAVE_PUBLICA = "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY";
+export const CHAVE_PUBLICA = "sb_publishable_qza2ryuCGa1OznotsuKjUw_i2uH1IlY";
 const CACHE = "la-magie.codice";
 
 const ordenar = l => [...l].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));

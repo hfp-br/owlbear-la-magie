@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Magie</title>
+<link rel="stylesheet" href="/src/painel.css">
+</head>
+<body>
+<main>
+  <h1>La Magie</h1>
+  <fieldset id="mestre" hidden>
+    <legend>Barras dos tokens</legend>
+    <label class="modo"><input type="radio" name="modo" value="livre"><span><b>Modo livre</b>Esconde vida e mana de todos os tokens.</span></label>
+    <label class="modo"><input type="radio" name="modo" value="combate"><span><b>Modo combate</b>Mostra vida e mana, como definido em cada token.</span></label>
+  </fieldset>
+  <button type="button" id="minhaFicha" class="principal" hidden>Abrir minha ficha</button>
+  <section><strong>Conta do site</strong><div id="conta" class="conta"></div></section>
+</main>
+<script type="module" src="/src/controle.js"></script>
+</body>
+</html>

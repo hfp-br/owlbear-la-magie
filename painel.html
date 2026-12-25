@@ -9,6 +9,7 @@
 <body>
 <main id="painel" hidden>
   <h1 id="titulo"></h1>
+  <p id="soLeitura" class="fraco" hidden>Só o dono do token e o Mestre podem mudar.</p>
   <p id="aviso" role="alert" hidden></p>
 
   <section data-recurso="pv" aria-label="Pontos de vida">
@@ -55,7 +56,18 @@
     <p id="nada" class="fraco" hidden>Nada encontrado no Códice.</p>
   </section>
 
-  <label id="visibilidade" hidden>Jogadores veem
+  <section id="ligacao" hidden>
+    <button type="button" id="abrirFicha" class="principal" hidden>Ficha La Magie</button>
+    <label class="campo">Ligado à ficha
+      <select id="vinculo"></select>
+    </label>
+    <div id="conta" class="conta"></div>
+    <label id="campoDono" class="campo" hidden>Dono do token
+      <select id="dono"></select>
+    </label>
+  </section>
+
+  <label id="visibilidade" class="campo" hidden>Jogadores veem
     <select id="visivel">
       <option value="" disabled hidden>misturado</option>
       <option value="todos">barras e números</option>

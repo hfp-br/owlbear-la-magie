@@ -9,8 +9,10 @@ export const estadoVazio = () => ({
   condicoes: [],
   // quem vê PV e PM: todos | barra (jogadores sem números) | mestre
   visivel: "todos",
-  // reservado para ligar o token a uma ficha do site (versão 2)
-  fichaId: null,
+  // ficha do site ligada ao token: { tipo: "jogador" | "npc", id, nome }
+  vinculo: null,
+  // repete `vinculo` como booleano porque os filtros de menu do Owlbear só comparam valores
+  temFicha: false,
 });
 
 const inteiro = v => {
@@ -19,6 +21,10 @@ const inteiro = v => {
 };
 const entre = (n, min, max) => Math.min(max, Math.max(min, n));
 
+function normalizarVinculo(v) {
+  return v && ["jogador", "npc"].includes(v.tipo) && v.id ? { tipo: v.tipo, id: String(v.id), nome: String(v.nome ?? "") } : null;
+}
+
 function normalizarRecurso(r) {
   const max = Math.max(0, inteiro(r?.max));
   return { max, atual: entre(inteiro(r?.atual), 0, max), temp: Math.max(0, inteiro(r?.temp)) };
@@ -26,6 +32,7 @@ function normalizarRecurso(r) {
 
 export function normalizar(bruto) {
   const e = bruto && typeof bruto === "object" ? bruto : {};
+  const vinculo = normalizarVinculo(e.vinculo);
   const vistos = new Set();
   const condicoes = (Array.isArray(e.condicoes) ? e.condicoes : [])
     .filter(c => c && typeof c.nome === "string" && c.nome && !vistos.has(c.id) && vistos.add(c.id))
@@ -36,7 +43,8 @@ export function normalizar(bruto) {
     pm: normalizarRecurso(e.pm),
     condicoes,
     visivel: VISIBILIDADES.includes(e.visivel) ? e.visivel : "todos",
-    fichaId: e.fichaId ?? null,
+    vinculo,
+    temFicha: vinculo !== null,
   };
 }
 
@@ -65,6 +73,35 @@ export const porCondicao = (estado, c) => estado.condicoes.some(x => x.id === c.
 
 export const tirarCondicao = (estado, id) =>
   ({ ...estado, condicoes: estado.condicoes.filter(c => c.id !== id) });
+
+/** Aplica uma ação do painel ao estado. Ações: delta, campo, por, tirar, visivel. */
+export function aplicarAcao(e, a) {
+  switch (a.tipo) {
+    case "delta": return { ...e, [a.recurso]: aplicarDelta(e[a.recurso], a.valor) };
+    // `inicio` é o recurso como estava quando a pessoa começou a digitar
+    case "campo": return { ...e, [a.recurso]: definirCampo(a.inicio ?? e[a.recurso], a.campo, a.valor) };
+    case "por": return porCondicao(e, a.condicao);
+    case "tirar": return tirarCondicao(e, a.id);
+    case "visivel": return { ...e, visivel: a.valor };
+    default: throw new Error(`Ação desconhecida: ${a.tipo}`);
+  }
+}
+
+const norm = r => semAcento(r?.name ?? r?.nome);
+/** O recurso de mana de uma ficha do site: o primeiro chamado PM ou Mana. */
+export const acharMana = recursos => (Array.isArray(recursos) ? recursos : []).find(r => /(^|[^a-z])(pm|mana)([^a-z]|$)/.test(norm(r))) ?? null;
+
+/** Converte valores da ficha em recurso. Máximo menor que o atual é estimativa ruim: vale o atual. */
+export function recursoDaFicha(atual, max, temp) {
+  const a = Math.max(0, inteiro(atual));
+  return { atual: a, max: Math.max(a, inteiro(max)), temp: Math.max(0, inteiro(temp)) };
+}
+export const manaDaFicha = recursos => {
+  const r = acharMana(recursos);
+  return r ? recursoDaFicha(r.current ?? r.atual, r.max ?? r.maximo, r.temp) : recursoDaFicha(0, 0, 0);
+};
+export const vidaDaFicha = (f, pvMax) => recursoDaFicha(f.vida_atual,
+  pvMax ?? f.vida_max ?? inteiro(f.pv_base_nivel_1) + inteiro(f.pv_por_nivel) * Math.max(0, (inteiro(f.nivel) || 1) - 1), f.vida_temp);
 
 /** O que este jogador pode ver de PV e PM: "tudo", "barra" ou "nada". */
 export const oQueVe = (estado, ehMestre) =>

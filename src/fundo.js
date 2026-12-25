@@ -2,15 +2,19 @@
 // As barras são itens locais, então cada pessoa só recebe o que pode ver.
 import OBR, { buildImage, buildShape, buildText } from "@owlbear-rodeo/sdk";
 import { iconeDaCondicao } from "./codice.js";
-import { ehToken, lerEstado, temEstado } from "./dados.js";
+import { CHAVE, ehToken, lerEstado, temEstado } from "./dados.js";
 import { caixaDoToken, pecasDoToken } from "./desenho.js";
+import { iniciarEspelho } from "./espelho.js";
+import { abrirFicha } from "./janelas.js";
+import { aoMudarSala, lerSala } from "./sala.js";
 
 const base = import.meta.env.BASE_URL;
 const MARCA = "com.lamagie.tokens/peca";
 const Z = { ret: 1, selo: 2, texto: 3 };
 
 const desenhados = new Map(); // id do token -> { assinatura, pecas: Map(slot -> item local) }
-let papel = "PLAYER", dpi = 150, pronta = false;
+let papel = "PLAYER", dpi = 150, pronta = false, modo = "combate";
+let espelho = () => {};
 let pendente = false, rodando = false;
 
 function montar(peca, token, ordem) {
@@ -31,10 +35,12 @@ function montar(peca, token, ordem) {
   )).position(pos).build();
 }
 
-const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, dpi]);
+const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, dpi, modo]);
 
 async function desenhar() {
-  const tokens = (await OBR.scene.items.getItems()).filter(i => ehToken(i) && temEstado(i) && (i.visible || papel === "GM"));
+  const todos = await OBR.scene.items.getItems();
+  espelho(todos);
+  const tokens = todos.filter(i => ehToken(i) && temEstado(i) && (i.visible || papel === "GM"));
   const vivos = new Set(tokens.map(t => t.id));
   const apagar = [], criar = [], trocar = new Map();
 
@@ -47,7 +53,7 @@ async function desenhar() {
     const antes = desenhados.get(token.id);
     if (antes?.assinatura === assinatura) continue;
     const pecas = new Map();
-    pecasDoToken(caixaDoToken(token, dpi), lerEstado(token), papel === "GM", dpi).forEach((p, i) => {
+    pecasDoToken(caixaDoToken(token, dpi), lerEstado(token), papel === "GM", dpi, modo).forEach((p, i) => {
       const item = montar(p, token, i);
       const velho = antes?.pecas.get(p.slot);
       if (velho) { item.id = velho.id; trocar.set(item.id, item); } else criar.push(item);
@@ -110,7 +116,6 @@ OBR.onReady(async () => {
       icon: `${base}icone.svg`,
       label: "La Magie",
       filter: {
-        permissions: ["UPDATE"],
         every: [
           { key: "layer", value: "CHARACTER", coordinator: "||" },
           { key: "layer", value: "MOUNT" },
@@ -130,8 +135,19 @@ OBR.onReady(async () => {
       });
     },
   });
+  OBR.contextMenu.create({
+    id: "com.lamagie.tokens/ficha",
+    icons: [{
+      icon: `${base}ficha.svg`,
+      label: "Ficha La Magie",
+      filter: { max: 1, every: [{ key: ["metadata", CHAVE, "temFicha"], value: true }] },
+    }],
+    onClick: contexto => abrirFicha(contexto.items[0]),
+  });
 
-  papel = await OBR.player.getRole();
+  [papel, { modo }] = await Promise.all([OBR.player.getRole(), lerSala()]);
+  espelho = iniciarEspelho();
+  aoMudarSala(s => { if (s.modo !== modo) { modo = s.modo; agendar(); } });
   OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; agendar(); } });
   OBR.scene.items.onChange(() => agendar());
   OBR.scene.grid.onChange(g => { if (g.dpi !== dpi) { dpi = g.dpi; agendar(); } });

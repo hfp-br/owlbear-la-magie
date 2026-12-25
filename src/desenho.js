@@ -13,10 +13,11 @@ export function caixaDoToken(item, dpi) {
   return { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
 }
 
-export function pecasDoToken(caixa, estado, ehMestre, dpi) {
+/** `modo` da sala: em "livre" ninguém vê barras, nem o Mestre; as condições continuam. */
+export function pecasDoToken(caixa, estado, ehMestre, dpi, modo = "combate") {
   const pecas = [];
   const u = dpi * Math.min(2, Math.max(0.5, caixa.w / dpi));
-  const ve = oQueVe(estado, ehMestre);
+  const ve = modo === "livre" ? "nada" : oQueVe(estado, ehMestre);
   const altura = u * 0.17, folga = u * 0.025, borda = u * 0.012;
 
   if (ve !== "nada") {

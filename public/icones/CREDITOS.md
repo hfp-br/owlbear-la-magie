@@ -39,3 +39,5 @@ Alterados: recoloridos e postos dentro de um selo redondo.
 - atordoado.svg ← stun-grenade
 - cego.svg ← blindfold
 - generico.svg ← cursed-star
+- ../icone.svg ← spell-book
+- ../ficha.svg ← scroll-unfurled

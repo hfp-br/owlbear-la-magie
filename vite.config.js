@@ -12,6 +12,7 @@ const manifesto = base => JSON.stringify({
   description: "Vida, mana e condições do Códice direto no token.",
   icon: `${base}icone.svg`,
   background_url: `${base}fundo.html`,
+  action: { title: "La Magie", icon: `${base}icone.svg`, popover: `${base}controle.html`, width: 360, height: 430 },
 }, null, 2);
 
 function manifestoOwlbear() {
@@ -34,6 +35,6 @@ function manifestoOwlbear() {
 export default defineConfig({
   base: process.env.BASE_PLUGIN || "/",
   plugins: [manifestoOwlbear()],
-  server: { port: 5190, strictPort: true, cors: { origin: [/^https:\/\/([a-z0-9-]+\.)?owlbear\.rodeo$/, /^http:\/\/localhost(:\d+)?$/] } },
-  build: { rollupOptions: { input: ["fundo.html", "painel.html"] } },
+  server: { port: 5190, strictPort: true, proxy: { "/La-Magie/": { target: "https://hfp-br.github.io", changeOrigin: true } }, cors: { origin: [/^https:\/\/([a-z0-9-]+\.)?owlbear\.rodeo$/, /^http:\/\/localhost(:\d+)?$/] } },
+  build: { rollupOptions: { input: ["fundo.html", "painel.html", "controle.html", "ficha.html"] } },
 });

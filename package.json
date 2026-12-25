@@ -1,7 +1,7 @@
 {
   "name": "owlbear-la-magie",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,9 +10,11 @@
     "icones": "node scripts/gerar-icones.mjs"
   },
   "dependencies": {
-    "@owlbear-rodeo/sdk": "^3.1.0"
+    "@owlbear-rodeo/sdk": "^3.1.0",
+    "@supabase/supabase-js": "^2.121.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@iconify-json/game-icons": "^1.2.4",
     "vite": "^8.4.6"
   }

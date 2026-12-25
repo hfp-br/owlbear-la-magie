@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aplicarDelta, chaveDoNome, definirCampo, estadoVazio, normalizar, oQueVe, porCondicao, tirarCondicao } from "../src/regras.js";
+import { aplicarDelta, chaveDoNome, definirCampo, estadoVazio, normalizar, oQueVe, porCondicao, tirarCondicao, manaDaFicha, vidaDaFicha } from "../src/regras.js";
 import { caixaDoToken, pecasDoToken } from "../src/desenho.js";
 
 const r = (atual, max, temp = 0) => ({ atual, max, temp });
@@ -50,10 +50,24 @@ test("peças: jogador não recebe números nem temporário ocultos", () => {
   assert.deepEqual(slots(false), ["pv-fundo", "pv-atual"]);
   e.visivel = "mestre";
   assert.deepEqual(slots(false), []);
+  e.condicoes = [{ id: "a", nome: "Cego" }];
+  assert.deepEqual(pecasDoToken(caixa, e, true, 150, "livre").map(p => p.slot), ["cond-0"]);
 });
 test("muitas condições viram +N", () => {
   const e = { ...estadoVazio(), condicoes: Array.from({ length: 12 }, (_, i) => ({ id: String(i), nome: "C" + i })) };
   const p = pecasDoToken({ x: 0, y: 0, w: 150, h: 150 }, e, true, 150);
   assert.equal(p.filter(x => x.tipo === "selo").length, 7);
   assert.equal(p.at(-1).texto, "+5");
+});
+test("lê vida e mana no formato das fichas do site", () => {
+  const f = { vida_atual: 12, vida_temp: null, pv_base_nivel_1: 10, pv_por_nivel: 5, nivel: 3 };
+  assert.deepEqual(vidaDaFicha(f), r(12, 20));
+  assert.deepEqual(vidaDaFicha(f, 40), r(12, 40));
+  assert.deepEqual(vidaDaFicha({ ...f, vida_atual: 33 }), r(33, 33));
+  assert.deepEqual(manaDaFicha([{ name: "Compmana x", current: 1 }, { nome: "Pontos de Mana", atual: "4", max: 9, temp: 2 }]), r(4, 9, 2));
+  assert.deepEqual(manaDaFicha(null), r(0, 0));
+});
+test("vínculo inválido some e temFicha acompanha", () => {
+  assert.equal(normalizar({ vinculo: { tipo: "x", id: 1 } }).temFicha, false);
+  assert.deepEqual(normalizar({ vinculo: { tipo: "npc", id: "n1" } }).vinculo, { tipo: "npc", id: "n1", nome: "" });
 });

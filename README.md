@@ -16,13 +16,26 @@ My Extensions > + > `https://hfp-br.github.io/owlbear-la-magie/manifest.json`, d
 
 Todo push na `main` testa, gera e publica no GitHub Pages.
 
+## Banco
+
+`supabase/owlbear.sql` roda uma vez no SQL Editor do Projeto Players. Cria só funções: a lista pública de condições e as duas que mudam PV, PM e condições de uma ficha (dono ou Mestre).
+
+## Ajustes
+
+- Edição na ficha dentro do Owlbear: `FICHA_SO_EM_JOGO` em `src/config.js`.
+- Modo livre ou combate: botão La Magie na barra do Owlbear, só o Mestre muda. Só mostra ou esconde as barras.
+
 ## Como funciona
 
 - `src/regras.js`: contas de PV, PM e condições, sem dependências.
-- `src/dados.js`: única porta de leitura e gravação. Hoje usa o metadata do token; a versão ligada à ficha entra aqui, pelo campo `fichaId`.
+- `src/dados.js`: única porta de leitura e gravação de um token, solto ou ligado a uma ficha.
+- `src/fichas.js` e `src/conta.js`: fichas de jogador e de NPC no site, e os logins.
+- `src/espelho.js`: copia mudanças feitas no site para os tokens ligados.
 - `src/desenho.js` e `src/fundo.js`: barras e selos, como itens locais de cada pessoa.
-- `src/painel.js`: painel que abre pelo menu do token.
-- `src/codice.js`: lê o Códice público do site, com cópia guardada se estiver fora do ar.
+- `src/painel.js`, `src/controle.js` e `src/ficha.js`: janelas do token, do botão La Magie e da ficha inteira.
+- `src/codice.js`: lista de condições, com cópia guardada se o site estiver fora do ar.
+
+Token solto: a trava de dono é do plugin. Para o Owlbear também impedir, ligue "Owner Only" nas permissões da sala. Token ligado a ficha: quem barra é o banco.
 
 Os valores escondidos dos jogadores não aparecem na tela, mas continuam no metadata do token: alguém com as ferramentas de desenvolvedor do navegador consegue ler.
 
