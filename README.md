@@ -34,6 +34,7 @@ Todo push na `main` testa, gera e publica no GitHub Pages.
 - `src/espelho.js`: copia mudanças feitas no site para os tokens ligados.
 - `src/desenho.js` e `src/fundo.js`: barras e selos, como itens locais de cada pessoa.
 - `src/painel.js`, `src/controle.js` e `src/ficha.js`: janelas do token, do botão La Magie e da ficha inteira.
+- `src/iniciativa.js`, `src/combate.js` e `src/iniciativa-ui.js`: regras da iniciativa, gravação na cena e a lista. Jogador pede por mensagem e o cliente do Mestre grava, então o Mestre precisa estar na sala.
 - `src/codice.js`: lista de condições, com cópia guardada se o site estiver fora do ar.
 
 Token solto: a trava de dono é do plugin. Para o Owlbear também impedir, ligue "Owner Only" nas permissões da sala. Token ligado a ficha: quem barra é o banco.

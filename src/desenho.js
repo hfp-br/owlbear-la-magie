@@ -2,7 +2,7 @@
 import { oQueVe } from "./regras.js";
 
 export const MAX_SELOS = 8;
-export const CORES = { pv: "#b3312c", pvBaixo: "#e0632a", pm: "#2f6fb5", temp: "#e9c46a", fundo: "#14120f" };
+export const CORES = { pv: "#b3312c", pvBaixo: "#e0632a", pm: "#2f6fb5", temp: "#e9c46a", fundo: "#14120f", vez: "#f3c55b" };
 
 /** Retângulo do token na cena, sem rotação. */
 export function caixaDoToken(item, dpi) {
@@ -14,6 +14,12 @@ export function caixaDoToken(item, dpi) {
 }
 
 /** `sala`: em modo "livre" ninguém vê barras, nem o Mestre; `condicoes` false esconde os selos. */
+/** Anel dourado em volta do token da vez. A posição de um círculo é o centro. */
+export const anelDaVez = (caixa, dpi) => ({
+  slot: "vez", tipo: "anel", x: caixa.x + caixa.w / 2, y: caixa.y + caixa.h / 2,
+  w: Math.max(caixa.w, caixa.h) + dpi * 0.2, cor: CORES.vez, traco: dpi * 0.05,
+});
+
 export function pecasDoToken(caixa, estado, ehMestre, dpi, sala = { modo: "combate", condicoes: true }) {
   const pecas = [];
   const u = dpi * Math.min(2, Math.max(0.5, caixa.w / dpi));

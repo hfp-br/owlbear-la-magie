@@ -5,6 +5,7 @@ import { aoMudarConta, contas } from "./conta.js";
 import { ehToken, explicarErro, lerEstado, ligar, mesmaFicha } from "./dados.js";
 import { listarFichas, listarMonstros, listarNpcs } from "./fichas.js";
 import { abrirJanela } from "./janelas.js";
+import { montarIniciativa } from "./iniciativa-ui.js";
 import { paresPeloNome, semAcento } from "./regras.js";
 import { aoMudarSala, lerSala, mudarSala } from "./sala.js";
 
@@ -67,8 +68,8 @@ async function fazer(acao) {
 
 async function carregarFichas() {
   const c = await contas();
-  // sem as duas contas, o login vem antes da lista
-  $("#secaoConta").classList.toggle("primeiro", !c.jogadores || !c.npcs);
+  // sem as duas contas, o login aparece também na aba das fichas
+  document.body.classList.toggle("faltaConta", !c.jogadores || !c.npcs);
   const r = await Promise.allSettled([c.jogadores ? listarFichas() : [], c.npcs ? listarNpcs() : [], c.npcs ? listarMonstros() : []]);
   falhou = r.some(x => x.status === "rejected");
   fichas = r.flatMap(x => x.value ?? []);
@@ -76,8 +77,14 @@ async function carregarFichas() {
 }
 
 async function iniciarMestre() {
-  $("#mestre").hidden = $("#fichas").hidden = false;
-  OBR.viewport.getHeight().then(h => OBR.action.setHeight(Math.max(430, Math.min(760, h - 100))));
+  $("#mestre").hidden = $("#fichas").hidden = $("#abas").hidden = $("#comandos").hidden = false;
+  document.body.dataset.aba = "iniciativa";
+  document.querySelectorAll("[data-ir]").forEach(b => {
+    b.onclick = () => {
+      document.body.dataset.aba = b.dataset.ir;
+      document.querySelectorAll("[data-ir]").forEach(x => { x.ariaPressed = String(x === b); });
+    };
+  });
   pintarSala(await lerSala());
   aoMudarSala(pintarSala);
   document.querySelectorAll("[name=modo]").forEach(r => { r.onchange = () => mudarSala({ modo: r.value }); });
@@ -110,7 +117,9 @@ OBR.onReady(async () => {
   const mudou = ehMestre ? carregarFichas : async () => { $("#minhaFicha").hidden = !(await contas()).jogadores; };
   const pintarConta = montarConta($("#conta"), { ehMestre, aoMudar: mudou });
   $("#minhaFicha").onclick = () => abrirJanela({ tipo: "jogador", nome: "Minha ficha" });
+  OBR.viewport.getHeight().then(h => OBR.action.setHeight(Math.max(430, Math.min(ehMestre ? 760 : 600, h - 100))));
   if (ehMestre) await iniciarMestre();
+  await montarIniciativa({ ehMestre });
   await mudou();
   // login feito no painel do token vale aqui também
   aoMudarConta(() => { pintarConta(); mudou(); });

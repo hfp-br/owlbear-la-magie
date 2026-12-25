@@ -87,10 +87,32 @@ legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
 /* botão La Magie */
 .chave { display: flex; align-items: center; gap: 8px; color: var(--texto); font-size: 16px; padding: 4px 2px; cursor: pointer; }
 .chave input { width: 17px; height: 17px; margin: 0; accent-color: var(--ouro); }
-#mestre { order: 1; }
-#secaoConta.primeiro { order: 2; }
-#fichas { order: 3; }
-#secaoConta { order: 4; }
+[data-aba]:not([data-aba=iniciativa]) #iniciativa, [data-aba]:not([data-aba=fichas]) #fichas, [data-aba]:not([data-aba=ajustes]) #mestre { display: none; }
+[data-aba=iniciativa] #secaoConta, [data-aba=fichas]:not(.faltaConta) #secaoConta { display: none; }
+[data-aba=fichas] #secaoConta { order: -1; }
+#abas { order: -2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+#abas [aria-pressed=true] { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }
+#erroIni { background: #5b211d; border-radius: 6px; padding: 7px 8px; }
+#turnos { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+#comecar { width: 100%; }
+#ordem { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+#ordem li { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border: 1px solid var(--linha); border-radius: 8px; background: var(--painel-2); }
+#ordem .vez { border-color: #f3c55b; background: #4a3a22; }
+#ordem .oculto .quemE { opacity: .65; }
+#ordem .caido .nomeIni { text-decoration: line-through; }
+#ordem .ini { flex: none; width: 46px; text-align: center; font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; padding-inline: 2px; }
+#ordem .bonus { flex: none; width: 38px; text-align: center; padding-inline: 2px; }
+#ordem li > button { flex: none; padding: 6px 8px; }
+#ordem li > .quemE { flex: 1; display: flex; align-items: center; gap: 8px; border-color: transparent; background: none; text-align: left; padding: 2px; }
+#ordem li > .quemE:hover { border-color: var(--linha); }
+#ordem li > .tirar { border-color: transparent; background: none; color: var(--apagado); font-size: 18px; line-height: 1; padding: 6px; }
+.quemE > img { width: 34px; height: 34px; object-fit: contain; }
+.quemE > span { min-width: 0; display: grid; }
+.nomeIni { overflow-wrap: anywhere; line-height: 1.2; }
+.quemE small { color: var(--apagado); font-size: 13px; }
+.quemE small:empty, .condIni:empty { display: none; }
+.condIni { display: flex; gap: 2px; }
+.condIni img { width: 17px; height: 17px; }
 #tipos { display: grid; grid-template-columns: repeat(4, auto); gap: 5px; }
 #tipos button { padding: 5px 4px; font-size: 14px; }
 #tipos [aria-pressed=true] { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }

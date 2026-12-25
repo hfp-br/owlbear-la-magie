@@ -11,7 +11,7 @@ let itens = [
   token("t2", "Goblin", 525, 225, "#7a8a3a"),
   token("t3", "Dragão", 450, 600, "#8c3b3b", 2),
 ];
-let sala = {};
+let sala = {}, cena = {};
 const clientes = [];
 const copia = v => JSON.parse(JSON.stringify(v));
 
@@ -36,6 +36,9 @@ class Cliente {
     pai.append(f);
   }
   jogador() { return { id: this.id, name: this.id, role: this.papel, selection: this.selecao, color: "#fff", syncView: false, metadata: {}, connectionId: this.id }; }
+  mensagem(canal, data, connectionId) {
+    for (const q of this.quadros.values()) if (q.canais?.has(canal)) q.f.contentWindow?.postMessage({ id: `OBR_BROADCAST_MESSAGE_${canal}`, data: copia({ data, connectionId }) }, "*");
+  }
   avisar(assinatura, evento, data) {
     for (const q of this.quadros.values()) if (q.assinaturas.has(assinatura)) q.f.contentWindow?.postMessage({ id: evento, data: copia(data) }, "*");
   }
@@ -55,6 +58,15 @@ class Cliente {
     const r = {
       OBR_PLAYER_GET_ROLE: () => ({ role: this.papel }),
       OBR_PLAYER_GET_SELECTION: () => ({ selection: this.selecao }),
+      OBR_SCENE_GET_METADATA: () => ({ metadata: cena }),
+      OBR_SCENE_SET_METADATA: () => { cena = { ...cena, ...d.update }; for (const c of clientes) c.avisar("OBR_SCENE_METADATA", "OBR_SCENE_METADATA_EVENT_CHANGE", { metadata: cena }); return {}; },
+      OBR_BROADCAST_SUBSCRIBE: () => { (q.canais ??= new Set()).add(d.channel); return null; },
+      OBR_BROADCAST_SEND_MESSAGE: () => { for (const c of clientes) if (c !== this) c.mensagem(d.channel, d.data, this.id); return {}; },
+      OBR_ACTION_SET_BADGE_TEXT: () => { this.selo = d.badgeText; return {}; },
+      OBR_PLAYER_SELECT: () => { this.selecao = d.items; this.desenhar(); return {}; },
+      OBR_VIEWPORT_GET_SCALE: () => ({ scale: 1 }),
+      OBR_VIEWPORT_ANIMATE_TO: () => { this.camera = d.transform; return {}; },
+      OBR_SCENE_ITEMS_GET_ITEM_BOUNDS: () => { const { x, y } = itens.find(i => i.id === d.ids[0]).position; return { bounds: { center: { x, y } } }; },
       OBR_ACTION_SET_HEIGHT: () => ({}),
       OBR_VIEWPORT_GET_WIDTH: () => ({ width: 1300 }),
       OBR_ROOM_GET_METADATA: () => ({ metadata: sala }),
@@ -103,6 +115,7 @@ class Cliente {
     for (const l of [...this.locais].sort((a, b) => a.zIndex - b.zIndex)) {
       if (!l.visible && this.papel !== "GM") continue;
       const { x, y } = l.position, c = { "data-peca": l.name, "pointer-events": "none" };
+      if (l.shapeType === "CIRCLE") { this.svg.prepend(no("circle", { ...c, cx: x, cy: y, r: l.width / 2, fill: l.style.fillColor, "fill-opacity": l.style.fillOpacity, stroke: l.style.strokeColor, "stroke-width": l.style.strokeWidth })); continue; }
       if (l.type === "SHAPE") this.svg.append(no("rect", { ...c, x, y, width: l.width, height: l.height, fill: l.style.fillColor, "fill-opacity": l.style.fillOpacity }));
       if (l.type === "IMAGE") { const k = DPI / l.grid.dpi; this.svg.append(no("image", { ...c, href: l.image.url, x, y, width: l.image.width * k, height: l.image.height * k })); }
       if (l.type === "TEXT") { const s = l.text.style; this.svg.append(no("text", { ...c, x: x + l.text.width / 2, y: y + l.text.height / 2, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Roboto, sans-serif", "font-size": s.fontSize, "font-weight": s.fontWeight, fill: s.fillColor, stroke: s.strokeColor, "stroke-width": s.strokeWidth, "paint-order": "stroke" }, l.text.plainText)); }

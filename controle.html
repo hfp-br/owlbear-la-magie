@@ -8,7 +8,27 @@
 </head>
 <body>
 <main>
-  <h1>La Magie</h1>
+  <nav id="abas" aria-label="Seções" hidden>
+    <button type="button" data-ir="iniciativa" aria-pressed="true">Iniciativa</button>
+    <button type="button" data-ir="fichas" aria-pressed="false">Fichas</button>
+    <button type="button" data-ir="ajustes" aria-pressed="false">Ajustes</button>
+  </nav>
+  <section id="iniciativa">
+    <h1 id="rodada">Iniciativa</h1>
+    <p id="daVez" role="status" hidden></p>
+    <p id="erroIni" role="alert" hidden></p>
+    <div id="comandos" hidden>
+      <div id="turnos" hidden><button type="button" id="anterior">Anterior</button><button type="button" id="proximo" class="principal">Próximo</button></div>
+      <button type="button" id="comecar" class="principal" hidden>Começar combate</button>
+    </div>
+    <button type="button" id="passarVez" class="principal" hidden>Terminei minha vez</button>
+    <ol id="ordem"></ol>
+    <p id="semOrdem" class="fraco"></p>
+    <button type="button" id="adicionarIni" hidden></button>
+    <button type="button" id="rolarInimigos" hidden></button>
+    <button type="button" id="rolarFaltam" hidden></button>
+    <button type="button" id="encerrar" hidden></button>
+  </section>
   <fieldset id="mestre" hidden>
     <legend>O que aparece nos tokens</legend>
     <label class="modo"><input type="radio" name="modo" value="livre"><span><b>Modo livre</b>Esconde vida e mana de todos os tokens.</span></label>

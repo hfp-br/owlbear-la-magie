@@ -3,18 +3,19 @@
 import OBR, { buildImage, buildShape, buildText } from "@owlbear-rodeo/sdk";
 import { iconeDaCondicao } from "./codice.js";
 import { CHAVE, ehToken, lerEstado, temEstado } from "./dados.js";
-import { caixaDoToken, pecasDoToken } from "./desenho.js";
+import { aoMudarCombate, atenderPedidos, lerCombate, nomeDoToken } from "./combate.js";
+import { anelDaVez, caixaDoToken, pecasDoToken } from "./desenho.js";
 import { iniciarEspelho } from "./espelho.js";
 import { abrirFicha } from "./janelas.js";
 import { aoMudarSala, lerSala } from "./sala.js";
 
 const base = import.meta.env.BASE_URL;
 const MARCA = "com.lamagie.tokens/peca";
-const Z = { ret: 1, selo: 2, texto: 3 };
+const Z = { anel: 0, ret: 1, selo: 2, texto: 3 };
 
 const desenhados = new Map(); // id do token -> { assinatura, pecas: Map(slot -> item local) }
 let papel = "PLAYER", dpi = 150, pronta = false, sala = { modo: "combate", condicoes: true };
-let espelho = () => {};
+let espelho = () => {}, combate = null;
 let pendente = false, rodando = false;
 
 function montar(peca, token, ordem) {
@@ -24,6 +25,9 @@ function montar(peca, token, ordem) {
     .disableAttachmentBehavior(["SCALE", "ROTATION", "LOCKED", "COPY"])
     .metadata({ [MARCA]: true });
   const pos = { x: peca.x, y: peca.y };
+  // PROP fica embaixo dos personagens: o anel aparece só em volta
+  if (peca.tipo === "anel") return comum(buildShape()).layer("PROP").shapeType("CIRCLE").position(pos).width(peca.w).height(peca.w)
+    .fillColor(peca.cor).fillOpacity(0.35).strokeColor(peca.cor).strokeOpacity(1).strokeWidth(peca.traco).build();
   if (peca.tipo === "ret") return comum(buildShape()).shapeType("RECTANGLE").position(pos).width(peca.w).height(peca.h)
     .fillColor(peca.cor).fillOpacity(peca.opacidade).strokeWidth(0).strokeOpacity(0).build();
   if (peca.tipo === "texto") return comum(buildText()).position(pos).width(peca.w).height(peca.h).textType("PLAIN")
@@ -35,12 +39,12 @@ function montar(peca, token, ordem) {
   )).position(pos).build();
 }
 
-const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, dpi, sala]);
+const assinaturaDe = t => JSON.stringify([lerEstado(t), t.scale, t.image.width, t.image.height, t.grid, t.visible, papel, dpi, sala, combate?.vez === t.id]);
 
 async function desenhar() {
   const todos = await OBR.scene.items.getItems();
   espelho(todos);
-  const tokens = todos.filter(i => ehToken(i) && temEstado(i) && (i.visible || papel === "GM"));
+  const tokens = todos.filter(i => ehToken(i) && (temEstado(i) || combate?.vez === i.id) && (i.visible || papel === "GM"));
   const vivos = new Set(tokens.map(t => t.id));
   const apagar = [], criar = [], trocar = new Map();
 
@@ -53,7 +57,10 @@ async function desenhar() {
     const antes = desenhados.get(token.id);
     if (antes?.assinatura === assinatura) continue;
     const pecas = new Map();
-    pecasDoToken(caixaDoToken(token, dpi), lerEstado(token), papel === "GM", dpi, sala).forEach((p, i) => {
+    const caixa = caixaDoToken(token, dpi);
+    const lista = pecasDoToken(caixa, lerEstado(token), papel === "GM", dpi, sala);
+    if (combate?.vez === token.id) lista.push(anelDaVez(caixa, dpi));
+    lista.forEach((p, i) => {
       const item = montar(p, token, i);
       const velho = antes?.pecas.get(p.slot);
       if (velho) { item.id = velho.id; trocar.set(item.id, item); } else criar.push(item);
@@ -105,8 +112,21 @@ async function mudouCena(estaPronta) {
   desenhados.clear();
   limpar = true;
   if (!pronta) return;
-  dpi = await OBR.scene.grid.getDpi();
+  [dpi, combate] = await Promise.all([OBR.scene.grid.getDpi(), lerCombate()]);
+  avisarVez();
   agendar();
+}
+
+/** Avisa o jogador quando chega a vez de um token dele. */
+let vezAvisada = null;
+async function avisarVez() {
+  const vez = combate ? `${combate.rodada}:${combate.vez}` : null;
+  if (vez === vezAvisada) return;
+  vezAvisada = vez;
+  const [token] = combate && papel === "PLAYER" ? await OBR.scene.items.getItems([combate.vez]) : [];
+  const minha = token?.visible && token.createdUserId === OBR.player.id;
+  await OBR.action.setBadgeText(minha ? "!" : undefined);
+  if (minha) await OBR.notification.show(`Sua vez: ${nomeDoToken(token)}`, "INFO");
 }
 
 OBR.onReady(async () => {
@@ -150,6 +170,8 @@ OBR.onReady(async () => {
   aoMudarSala(s => { sala = s; agendar(); });
   OBR.player.onChange(p => { if (p.role !== papel) { papel = p.role; agendar(); } });
   OBR.scene.items.onChange(() => agendar());
+  aoMudarCombate(c => { combate = c; agendar(); avisarVez(); });
+  if (papel === "GM") atenderPedidos();
   OBR.scene.grid.onChange(g => { if (g.dpi !== dpi) { dpi = g.dpi; agendar(); } });
   OBR.scene.onReadyChange(mudouCena);
   if (await OBR.scene.isReady()) mudouCena(true);
