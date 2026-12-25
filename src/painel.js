@@ -191,6 +191,7 @@ async function mudouConta() {
 
 OBR.onReady(async () => {
   document.querySelectorAll("[data-recurso]").forEach(ligarRecurso);
+  $("#adicionar").ontoggle = ev => { if (ev.target.open) $("#busca").focus(); };
   $("#busca").oninput = pintar;
   $("#busca").onkeydown = ev => { if (ev.key === "Enter" && $("#busca").value.trim()) $("#lista button")?.click(); };
   $("#visivel").onchange = ev => gravar({ tipo: "visivel", valor: ev.target.value });

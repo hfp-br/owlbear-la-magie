@@ -51,7 +51,7 @@ img { width: 24px; height: 24px; flex: none; }
 #lista button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 5px 8px; font-size: 15px; }
 .campo { display: grid; gap: 4px; }
 .campo select { width: 100%; color: var(--texto); }
-.leitura .acao, .leitura .tirar, .leitura #busca, .leitura #lista, .leitura #nada { display: none; }
+.leitura .acao, .leitura .tirar, .leitura #adicionar { display: none; }
 .leitura .ficha-cond .nome { padding-right: 10px; }
 input:disabled { opacity: .75; border-color: transparent; }
 .principal { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }
@@ -59,7 +59,14 @@ button:disabled { opacity: .6; cursor: default; }
 
 .conta { display: grid; gap: 8px; justify-items: start; }
 .conta details { width: 100%; }
-.conta summary { cursor: pointer; color: var(--ouro-vivo); padding: 4px 0; }
+summary { cursor: pointer; color: var(--ouro-vivo); padding: 4px 0; }
+#adicionar summary { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: var(--painel-2); border: 1px solid var(--linha); border-radius: 6px; }
+#adicionar summary:hover { border-color: var(--ouro); }
+#adicionar summary::-webkit-details-marker { display: none; }
+#adicionar summary::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid var(--ouro); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease-out; }
+#adicionar[open] summary::after { transform: translateY(2px) rotate(225deg); }
+#adicionar[open] summary { margin-bottom: 8px; }
+#adicionar #lista { margin-top: 8px; }
 .conta form { display: grid; gap: 8px; padding-top: 6px; }
 .conta .erro { color: #ff9c8f; font-size: 14px; }
 .conta .erro:empty { display: none; }
@@ -75,4 +82,4 @@ legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
 .janela-ficha header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
 .janela-ficha iframe { flex: 1; width: 100%; border: 0; background: #14120f; }
 #aviso { background: #5b211d; border-radius: 6px; padding: 7px 8px; }
-@media (prefers-reduced-motion: reduce) { .barra span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .barra span, #adicionar summary::after { transition: none !important; } }
