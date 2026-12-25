@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Magie: token</title>
+<link rel="stylesheet" href="/src/painel.css">
+</head>
+<body>
+<main id="painel" hidden>
+  <h1 id="titulo"></h1>
+  <p id="aviso" role="alert" hidden></p>
+
+  <section data-recurso="pv" aria-label="Pontos de vida">
+    <div class="linha">
+      <strong>PV</strong>
+      <span class="campos">
+        <input data-campo="atual" inputmode="numeric" aria-label="PV atual"><i>/</i><input data-campo="max" inputmode="numeric" aria-label="PV máximo">
+        <label>temp <input data-campo="temp" inputmode="numeric" aria-label="PV temporário"></label>
+      </span>
+      <span class="resumo"></span>
+    </div>
+    <div class="barra"><span class="cheio"></span><span class="extra"></span></div>
+    <div class="acao">
+      <button type="button" class="gastar">Dano</button>
+      <input class="valor" inputmode="text" placeholder="0" aria-label="Quantidade de PV" autocomplete="off">
+      <button type="button" class="recuperar">Curar</button>
+    </div>
+  </section>
+
+  <section data-recurso="pm" aria-label="Pontos de mana">
+    <div class="linha">
+      <strong>PM</strong>
+      <span class="campos">
+        <input data-campo="atual" inputmode="numeric" aria-label="PM atual"><i>/</i><input data-campo="max" inputmode="numeric" aria-label="PM máximo">
+        <label>temp <input data-campo="temp" inputmode="numeric" aria-label="PM temporário"></label>
+      </span>
+      <span class="resumo"></span>
+    </div>
+    <div class="barra"><span class="cheio"></span><span class="extra"></span></div>
+    <div class="acao">
+      <button type="button" class="gastar">Gastar</button>
+      <input class="valor" inputmode="text" placeholder="0" aria-label="Quantidade de PM" autocomplete="off">
+      <button type="button" class="recuperar">Recuperar</button>
+    </div>
+  </section>
+
+  <section aria-label="Condições">
+    <strong>Condições</strong>
+    <div id="ativas"></div>
+    <p id="semCondicoes" class="fraco">Nenhuma ativa.</p>
+    <p id="descricao" hidden></p>
+    <input id="busca" type="search" placeholder="Adicionar condição" aria-label="Buscar condição no Códice" autocomplete="off">
+    <div id="lista"></div>
+    <p id="nada" class="fraco" hidden>Nada encontrado no Códice.</p>
+  </section>
+
+  <label id="visibilidade" hidden>Jogadores veem
+    <select id="visivel">
+      <option value="" disabled hidden>misturado</option>
+      <option value="todos">barras e números</option>
+      <option value="barra">só as barras</option>
+      <option value="mestre">nada de PV e PM</option>
+    </select>
+  </label>
+</main>
+<p id="semToken" class="fraco" hidden>Selecione um token de personagem.</p>
+<script type="module" src="/src/painel.js"></script>
+</body>
+</html>

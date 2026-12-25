@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Mesa de teste: La Magie</title>
+<style>
+body{margin:0;background:#1b1d26;color:#ddd;font:14px system-ui;padding:12px}
+#clientes{display:grid;grid-template-columns:repeat(auto-fit,minmax(620px,1fr));gap:12px}
+.cliente{display:grid;grid-template-columns:1fr 260px;gap:8px;background:#262936;border-radius:8px;padding:8px}
+.cliente h2{grid-column:1/-1;margin:0;font-size:15px}
+svg{background:#5c6b4c;width:100%;border-radius:6px;user-select:none}
+iframe{border:0;width:260px;height:330px;border-radius:6px;background:#222639}
+iframe.fundo{display:none}
+</style></head><body>
+<p>Simula o Owlbear só para desenvolver. Clique num token para abrir o painel; Shift+clique seleciona vários; arraste para mover; roda do mouse muda o tamanho.</p>
+<div id="clientes"></div>
+<script type="module" src="./mesa.js"></script>
+</body></html>
