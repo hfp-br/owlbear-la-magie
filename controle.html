@@ -11,6 +11,7 @@
   <nav id="abas" aria-label="Seções" hidden>
     <button type="button" data-ir="iniciativa" aria-pressed="true">Iniciativa</button>
     <button type="button" data-ir="fichas" aria-pressed="false">Fichas</button>
+    <button type="button" data-ir="clima" aria-pressed="false">Clima</button>
     <button type="button" data-ir="ajustes" aria-pressed="false">Ajustes</button>
   </nav>
   <section id="iniciativa">
@@ -50,6 +51,23 @@
     <div id="listaFichas"></div>
     <p id="semFichas" class="fraco" hidden></p>
   </section>
+  <section id="clima" hidden>
+    <strong id="tituloAtivos"></strong>
+    <p id="erroClima" role="alert" hidden></p>
+    <div id="climasAtivos"></div>
+    <button type="button" id="criarClima">Criar um clima do zero</button>
+    <strong>Climas prontos</strong>
+    <div id="climasProntos" class="climas"></div>
+    <strong id="tituloSalvos" hidden>Meus climas</strong>
+    <div id="climasSalvos" class="climas"></div>
+  </section>
+  <label class="campo" id="qualidade">Clima neste computador
+    <select id="modoClima">
+      <option value="completo">Completo</option>
+      <option value="leve">Leve: menos partículas, sem raios nem filtro</option>
+      <option value="nenhum">Desligado</option>
+    </select>
+  </label>
   <button type="button" id="minhaFicha" class="principal" hidden>Abrir minha ficha</button>
   <section id="secaoConta"><strong>Conta do site</strong><div id="conta" class="conta"></div></section>
 </main>

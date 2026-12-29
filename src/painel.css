@@ -87,10 +87,10 @@ legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
 /* botão La Magie */
 .chave { display: flex; align-items: center; gap: 8px; color: var(--texto); font-size: 16px; padding: 4px 2px; cursor: pointer; }
 .chave input { width: 17px; height: 17px; margin: 0; accent-color: var(--ouro); }
-[data-aba]:not([data-aba=iniciativa]) #iniciativa, [data-aba]:not([data-aba=fichas]) #fichas, [data-aba]:not([data-aba=ajustes]) #mestre { display: none; }
-[data-aba=iniciativa] #secaoConta, [data-aba=fichas]:not(.faltaConta) #secaoConta { display: none; }
+[data-aba]:not([data-aba=iniciativa]) #iniciativa, [data-aba]:not([data-aba=fichas]) #fichas, [data-aba]:not([data-aba=ajustes]) #mestre, [data-aba]:not([data-aba=clima]) :is(#clima, #qualidade) { display: none; }
+[data-aba=iniciativa] #secaoConta, [data-aba=clima] #secaoConta, [data-aba=fichas]:not(.faltaConta) #secaoConta { display: none; }
 [data-aba=fichas] #secaoConta { order: -1; }
-#abas { order: -2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+#abas { order: -2; display: grid; grid-template-columns: repeat(4, auto); gap: 5px; }
 #abas [aria-pressed=true] { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }
 #erroIni { background: #5b211d; border-radius: 6px; padding: 7px 8px; }
 #turnos { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
@@ -124,3 +124,28 @@ legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
 #listaFichas span { overflow-wrap: anywhere; }
 #listaFichas small { flex: none; color: var(--apagado); font-size: 13px; }
 #listaFichas .atual { border-color: var(--ouro); background: #4a3a22; }
+
+#erroClima { color: #ffc9c0; background: #5b211d; border-radius: 6px; padding: 7px 8px; }
+#climasAtivos { display: grid; gap: 6px; }
+#climasAtivos:empty { display: none; }
+#climasAtivos article { border: 1px solid var(--linha); border-radius: 8px; background: var(--painel-2); }
+#climasAtivos header { display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
+#climasAtivos header b { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+#climasAtivos header button { background: var(--painel); padding: 5px 9px; }
+.amostra { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #0008; }
+.climas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.climas:empty { display: none; }
+.climas [data-clima] { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+.climas [aria-pressed=true] { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }
+.salvo { display: flex; gap: 3px; min-width: 0; }
+.salvo [data-clima] { flex: 1; }
+.salvo .apagar { flex: none; padding-inline: 8px; color: var(--apagado); font-size: 14px; }
+.editor { display: grid; gap: 16px; padding: 12px; border-top: 1px solid var(--linha); }
+.editor fieldset { gap: 6px; }
+.ajuste { display: grid; grid-template-columns: 124px 1fr 26px; align-items: center; gap: 8px; color: var(--texto); line-height: 1.2; }
+.ajuste input[type=range] { width: 100%; padding: 0; accent-color: var(--ouro); }
+.ajuste input[type=color] { width: 56px; height: 30px; padding: 2px; cursor: pointer; }
+.ajuste output { text-align: center; color: var(--apagado); font-variant-numeric: tabular-nums; }
+.mapas { display: grid; gap: 6px; max-height: 170px; overflow-y: auto; padding-left: 14px; }
+@media (prefers-reduced-motion: no-preference) { .climas button { transition: background .15s ease-out, border-color .15s ease-out; } }
+.ajuste .seta { color: var(--ouro); font-size: 22px; line-height: 1; }

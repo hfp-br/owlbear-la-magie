@@ -7,6 +7,8 @@ const token = (id, nome, x, y, cor, scale = 1, dono = "mestre") => ({
   grid: { dpi: 300, offset: { x: 150, y: 150 } }, text: { plainText: nome }, textItemType: "LABEL",
 });
 let itens = [
+  { ...token("m1", "Praça", 450, 450, "#6b7a55", 3), layer: "MAP", zIndex: 0 },
+  { ...token("m2", "Taverna", 1500, 450, "#7a6048", 3), layer: "MAP", zIndex: 0 },
   token("t1", "Rek'No Çöl", 225, 225, "#4d7c5a", 1, "jogador"),
   token("t2", "Goblin", 525, 225, "#7a8a3a"),
   token("t3", "Dragão", 450, 600, "#8c3b3b", 2),
@@ -112,7 +114,8 @@ class Cliente {
       };
       g.onwheel = e => { e.preventDefault(); const s = Math.max(.5, i.scale.x + (e.deltaY < 0 ? .5 : -.5)); mudarCena([{ id: i.id, scale: { x: s, y: s } }]); };
     }
-    for (const l of [...this.locais].sort((a, b) => a.zIndex - b.zIndex)) {
+    // o clima só aparece no Owlbear; para ver sem ele, scripts/ver-clima.mjs
+    for (const l of [...this.locais].filter(l => l.type !== "EFFECT").sort((a, b) => a.zIndex - b.zIndex)) {
       if (!l.visible && this.papel !== "GM") continue;
       const { x, y } = l.position, c = { "data-peca": l.name, "pointer-events": "none" };
       if (l.shapeType === "CIRCLE") { this.svg.prepend(no("circle", { ...c, cx: x, cy: y, r: l.width / 2, fill: l.style.fillColor, "fill-opacity": l.style.fillOpacity, stroke: l.style.strokeColor, "stroke-width": l.style.strokeWidth })); continue; }

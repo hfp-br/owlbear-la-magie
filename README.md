@@ -28,6 +28,15 @@ Todo push na `main` testa, gera e publica no GitHub Pages.
 - Quem vê a vida escondida e mexe em qualquer token é a conta de Mestre do site (`eh_mestre`), não o cargo de GM do Owlbear. GM sem essa conta conta como jogador no painel do token, mas continua controlando combate e ajustes da sala.
 - Monstro, e NPC marcado como "cópias" no combate do site, dá só os valores iniciais: cada token tem a própria vida.
 
+## Clima
+
+Aba Clima do Mestre, no botão La Magie. Até três climas juntos, na cena toda ou em mapas escolhidos. Os ativos ficam na cena; "Meus climas" fica na sala (até 15). Cada pessoa escolhe completo, leve ou desligado para o próprio computador.
+
+- `src/clima/modelo.js`: campos, limites e climas prontos. Clima pronto novo é uma linha em `PRONTOS`.
+- `src/clima/efeitos.js`: os desenhos em SkSL. Forma nova entra em `FORMAS_SKSL` e em `FORMAS` do modelo.
+- `src/clima/pecas.js` decide o que cada pessoa vê; `src/clima/ceu.js` põe na cena.
+- `npm run ver-clima -- mapa.jpg saida.png "sangue;sangue,mana" 0.35`: imagens dos climas sem abrir o Owlbear.
+
 ## Como funciona
 
 - `src/regras.js`: contas de PV, PM e condições, sem dependências.

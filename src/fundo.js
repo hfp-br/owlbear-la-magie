@@ -5,6 +5,7 @@ import { iconeDaCondicao } from "./codice.js";
 import { CHAVE, ehToken, lerEstado, temEstado } from "./dados.js";
 import { aoMudarCombate, atenderPedidos, lerCombate, nomeDoToken } from "./combate.js";
 import { anelDaVez, caixaDoToken, pecasDoToken } from "./desenho.js";
+import { iniciarClima } from "./clima/ceu.js";
 import { aoMudarConta, contas } from "./conta.js";
 import { iniciarEspelho } from "./espelho.js";
 import { abrirFicha } from "./janelas.js";
@@ -131,6 +132,7 @@ async function avisarVez() {
 }
 
 OBR.onReady(async () => {
+  iniciarClima();
   OBR.contextMenu.create({
     id: "com.lamagie.tokens/menu",
     icons: [{

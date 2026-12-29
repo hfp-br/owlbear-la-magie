@@ -1,5 +1,6 @@
 // Janela do botão La Magie na barra do Owlbear.
 import OBR from "@owlbear-rodeo/sdk";
+import { montarClima, montarQualidade } from "./clima/clima-ui.js";
 import { montarConta } from "./conta-ui.js";
 import { aoMudarConta, contas } from "./conta.js";
 import { ehToken, explicarErro, lerEstado, ligar, mesmaFicha } from "./dados.js";
@@ -80,7 +81,7 @@ async function carregarFichas() {
 }
 
 async function iniciarMestre() {
-  $("#mestre").hidden = $("#fichas").hidden = $("#abas").hidden = $("#comandos").hidden = false;
+  $("#mestre").hidden = $("#fichas").hidden = $("#clima").hidden = $("#abas").hidden = $("#comandos").hidden = false;
   document.body.dataset.aba = "iniciativa";
   document.querySelectorAll("[data-ir]").forEach(b => {
     b.onclick = () => {
@@ -121,7 +122,8 @@ OBR.onReady(async () => {
   const pintarConta = montarConta($("#conta"), { gm: ehMestre, aoMudar: mudou });
   $("#minhaFicha").onclick = () => abrirJanela({ tipo: "jogador", nome: "Minha ficha" });
   OBR.viewport.getHeight().then(h => OBR.action.setHeight(Math.max(430, Math.min(ehMestre ? 760 : 600, h - 100))));
-  if (ehMestre) await iniciarMestre();
+  montarQualidade();
+  if (ehMestre) { await iniciarMestre(); await montarClima(); }
   await montarIniciativa({ ehMestre });
   await mudou();
   // login feito no painel do token vale aqui também

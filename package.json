@@ -1,12 +1,13 @@
 {
   "name": "owlbear-la-magie",
   "private": true,
-  "version": "0.5.2",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "test": "node --test",
+    "ver-clima": "node scripts/ver-clima.mjs",
     "icones": "node scripts/gerar-icones.mjs"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@iconify-json/game-icons": "^1.2.4",
+    "canvaskit-wasm": "^0.42.0",
     "vite": "^8.4.6"
   }
 }
