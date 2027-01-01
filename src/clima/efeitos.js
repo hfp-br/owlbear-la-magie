@@ -134,7 +134,7 @@ vec3 corpo(vec2 v, vec2 r, float tempo) {${f.corpo}
 }
 vec4 camada(vec2 p, float n) {
   float tempo = agora();
-  float escala = 1.0 - 0.22 * n;
+  float escala = pow(0.8, n);
   vec2 cel = ${f.celula};
   // eixo y segue o vento
   vec2 q = vec2(p.x * direcao.y - p.y * direcao.x, dot(p, direcao)) / tamanho / escala + n * 17.3;
@@ -151,7 +151,7 @@ vec4 camada(vec2 p, float n) {
   vec2 v = q - meio;
   ${f.ritmo === "9.0" || f.ritmo === "8.0" ? "" : "v = vec2(v.x * direcao.y + v.y * direcao.x, -v.x * direcao.x + v.y * direcao.y);"}
   vec3 c = corpo(v, r, tempo);
-  float a = clamp(c.x + c.y * brilho, 0.0, 1.0) * (1.0 - 0.2 * n);
+  float a = clamp(c.x + c.y * brilho, 0.0, 1.0) * (1.0 - 0.13 * n);
   vec3 cor = mix(cor1, cor2, c.z);
   cor = mix(cor, vec3(1.0), c.x * brilho * 0.45);
   return vec4(cor * a, a * (1.0 - 0.75 * brilho));
@@ -186,7 +186,7 @@ half4 main(float2 coord) {
     float a = smoothstep(0.72 - nevoa * 0.55, 1.05 - nevoa * 0.25, n) * (0.35 + 0.6 * nevoa);
     s = vec4(cor3 * (0.8 + 0.4 * n) * a, a);
   }
-  ${tem ? `for (int i = 0; i < 3; i++) {
+  ${tem ? `for (int i = 0; i < 5; i++) {
     if (float(i) >= camadas) break;
     vec4 c = camada(p, float(i));
     s = c + s * (1.0 - c.a);

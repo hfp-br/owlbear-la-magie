@@ -123,7 +123,7 @@ OBR.onReady(async () => {
   $("#minhaFicha").onclick = () => abrirJanela({ tipo: "jogador", nome: "Minha ficha" });
   OBR.viewport.getHeight().then(h => OBR.action.setHeight(Math.max(430, Math.min(ehMestre ? 760 : 600, h - 100))));
   montarQualidade();
-  if (ehMestre) { await iniciarMestre(); await montarClima(); }
+  if (ehMestre) { await iniciarMestre(); await montarClima($("#clima")); }
   await montarIniciativa({ ehMestre });
   await mudou();
   // login feito no painel do token vale aqui também

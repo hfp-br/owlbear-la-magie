@@ -36,5 +36,5 @@ export default defineConfig({
   base: process.env.BASE_PLUGIN || "/",
   plugins: [manifestoOwlbear()],
   server: { port: 5190, strictPort: true, proxy: { "/La-Magie/": { target: "https://hfp-br.github.io", changeOrigin: true } }, cors: { origin: [/^https:\/\/([a-z0-9-]+\.)?owlbear\.rodeo$/, /^http:\/\/localhost(:\d+)?$/] } },
-  build: { rollupOptions: { input: ["fundo.html", "painel.html", "controle.html", "ficha.html"] } },
+  build: { rollupOptions: { input: ["fundo.html", "painel.html", "controle.html", "ficha.html", "clima.html"] } },
 });

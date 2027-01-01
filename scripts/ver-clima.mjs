@@ -6,7 +6,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import iniciar from "canvaskit-wasm";
-import { PRONTOS } from "../src/clima/modelo.js";
+import { normalizar, PRONTOS } from "../src/clima/modelo.js";
 import { pecasDoClima } from "../src/clima/pecas.js";
 
 const [mapa, saida, lista = PRONTOS.map(p => p.id).join(";"), zoom = "0.5", tempo = "300", modo = "completo"] = process.argv.slice(2);
@@ -29,8 +29,9 @@ function pintar(tela, pecas, foto) {
   }
 }
 function umQuadro(ids) {
-  const climas = ids.split(",").map(id => PRONTOS.find(p => p.id === id));
-  const pecas = pecasDoClima(climas, [], modo, DPI);
+  // "sangue:4:1" é a chuva de sangue com intensidade 4 e vento 1
+  const climas = ids.split(",").map(t => { const [id, i, v] = t.split(":"); return normalizar({ ...PRONTOS.find(p => p.id === id), intensidade: +i, vento: +v }); });
+  const pecas = pecasDoClima({ cena: climas, mapas: [] }, modo, DPI);
   const quadro = CK.MakeSurface(L, A), tela = quadro.getCanvas();
   tela.save(); tela.scale(s, s); tela.drawImage(fundo, 0, 0); tela.restore();
   for (const camada of ["DRAWING", "RULER", "POST_PROCESS"]) pintar(tela, pecas.filter(p => p.camada === camada), quadro.makeImageSnapshot());

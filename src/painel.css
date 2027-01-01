@@ -146,6 +146,14 @@ legend { padding: 0 0 8px; color: var(--ouro); font-weight: 700; }
 .ajuste input[type=range] { width: 100%; padding: 0; accent-color: var(--ouro); }
 .ajuste input[type=color] { width: 56px; height: 30px; padding: 2px; cursor: pointer; }
 .ajuste output { text-align: center; color: var(--apagado); font-variant-numeric: tabular-nums; }
-.mapas { display: grid; gap: 6px; max-height: 170px; overflow-y: auto; padding-left: 14px; }
+.editor details > :not(summary) { margin-top: 14px; }
+.niveis { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.niveis button { padding: 6px 2px; font-size: 14px; background: var(--painel); }
+.editor [aria-pressed=true] { background: #4a3a22; border-color: var(--ouro); color: var(--ouro-vivo); }
+.rosa { display: grid; grid-template-columns: repeat(3, 42px); gap: 4px; }
+.rosa button { height: 34px; padding: 0; background: var(--painel); }
+.rosa i { display: inline-block; font-style: normal; font-size: 20px; line-height: 1; }
+.topo { flex-wrap: nowrap; justify-content: space-between; }
+.topo button { flex: none; }
 @media (prefers-reduced-motion: no-preference) { .climas button { transition: background .15s ease-out, border-color .15s ease-out; } }
 .ajuste .seta { color: var(--ouro); font-size: 22px; line-height: 1; }

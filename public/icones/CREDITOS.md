@@ -41,3 +41,4 @@ Alterados: recoloridos e postos dentro de um selo redondo.
 - generico.svg ← cursed-star
 - ../icone.svg ← spell-book
 - ../ficha.svg ← scroll-unfurled
+- ../clima.svg ← heavy-rain

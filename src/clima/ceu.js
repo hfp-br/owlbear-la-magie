@@ -1,6 +1,7 @@
 // Desenha o clima da cena em cada cliente, com efeitos locais.
 import OBR, { buildEffect } from "@owlbear-rodeo/sdk";
-import { aoMudarAtivos, aoMudarModo, lerAtivos, lerModo } from "./guarda.js";
+import { aoMudarAtivos, aoMudarModo, climasDoMapa, lerAtivos, lerModo } from "./guarda.js";
+import { distribuir } from "./modelo.js";
 import { pecasDoClima } from "./pecas.js";
 
 const MARCA = "com.lamagie.tokens/clima-peca";
@@ -25,7 +26,7 @@ export function iniciarClima() {
       const sobras = await OBR.scene.local.getItems(i => i.metadata[MARCA]);
       if (sobras.length) await OBR.scene.local.deleteItems(sobras.map(i => i.id));
     }
-    const pecas = pecasDoClima(ativos, mapas.map(m => m.id), modo, dpi);
+    const pecas = pecasDoClima(distribuir(ativos, mapas.map(m => ({ id: m.id, climas: climasDoMapa(m) }))), modo, dpi);
     const vivos = new Set(pecas.map(p => p.slot)), criar = [], mudar = new Map(), apagar = [];
     for (const [slot, { id }] of feitos) if (!vivos.has(slot)) { apagar.push(id); feitos.delete(slot); }
     for (const p of pecas) {
@@ -60,7 +61,7 @@ export function iniciarClima() {
   let assinaturaMapas = "";
   function usarItens(itens) {
     mapas = itens.filter(i => i.layer === "MAP" && i.visible);
-    const nova = mapas.map(m => m.id).join();
+    const nova = JSON.stringify(mapas.map(m => [m.id, climasDoMapa(m)]));
     if (nova === assinaturaMapas) return;
     assinaturaMapas = nova;
     agendar();

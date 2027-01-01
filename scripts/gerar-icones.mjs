@@ -60,6 +60,6 @@ for (const [nome, par] of Object.entries(MAPA)) writeFileSync(`public/icones/${c
 writeFileSync("public/icones/generico.svg", selo(GENERICO));
 writeFileSync("src/chaves-icones.json", JSON.stringify(Object.keys(MAPA).map(chaveDoNome).sort(), null, 1) + "\n");
 const autores = `# Ícones\n\nDesenhos de [game-icons.net](https://game-icons.net), licença [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).\nAlterados: recoloridos e postos dentro de um selo redondo.\n\n` +
-  Object.entries(MAPA).map(([n, [i]]) => `- ${chaveDoNome(n)}.svg ← ${i}`).join("\n") + `\n- generico.svg ← ${GENERICO[0]}\n- ../icone.svg ← spell-book\n- ../ficha.svg ← scroll-unfurled\n`;
+  Object.entries(MAPA).map(([n, [i]]) => `- ${chaveDoNome(n)}.svg ← ${i}`).join("\n") + `\n- generico.svg ← ${GENERICO[0]}\n- ../icone.svg ← spell-book\n- ../ficha.svg ← scroll-unfurled\n- ../clima.svg ← heavy-rain\n`;
 writeFileSync("public/icones/CREDITOS.md", autores);
 console.log(`${Object.keys(MAPA).length + 1} ícones gerados`);

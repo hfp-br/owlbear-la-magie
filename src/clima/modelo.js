@@ -13,6 +13,12 @@ export const NUMEROS = {
   nevoa: [0, 100], raios: [0, 100], chao: [0, 100],
   filtro: [0, 100], cinza: [0, 100], escuro: [0, 100], borda: [0, 100], tremor: [0, 100],
 };
+
+// Níveis rápidos, de 1 a 4. O 2 é o clima como foi montado nos ajustes finos.
+export const NIVEIS = {
+  intensidade: ["Fraca", "Média", "Forte", "Extrema"],
+  vento: ["Calmo", "Normal", "Forte", "Vendaval"],
+};
 const CORES = { cor1: "#c9dcec", cor2: "#ffffff", cor3: "#8b9aa8", corFiltro: "#8094b0" };
 
 const numero = (v, [padrao, max]) => Number.isFinite(v) ? Math.min(max, Math.max(0, Math.round(v))) : padrao;
@@ -23,9 +29,10 @@ export function normalizar(c = {}) {
     id: typeof c?.id === "string" && c.id ? c.id : "sem-id",
     nome: (typeof c?.nome === "string" && c.nome.trim().slice(0, 40)) || "Sem nome",
     forma: Object.hasOwn(FORMAS, c?.forma) ? c.forma : "gota",
-    // null: cena toda; lista: só nesses mapas
+    // só da versão 0.6.0, que guardava na cena a lista de mapas; `distribuir` leva para os mapas
     onde: Array.isArray(c?.onde) ? c.onde.filter(i => typeof i === "string") : null,
   };
+  for (const k in NIVEIS) r[k] = [1, 2, 3, 4].includes(c?.[k]) ? c[k] : 2;
   for (const k in CORES) r[k] = /^#[0-9a-f]{6}$/i.test(c?.[k]) ? c[k].toLowerCase() : CORES[k];
   for (const k in NUMEROS) r[k] = numero(c?.[k], NUMEROS[k]);
   return r;
@@ -48,6 +55,25 @@ export const PRONTOS = [
 ].map(normalizar);
 
 export const rgb = hex => ({ x: parseInt(hex.slice(1, 3), 16) / 255, y: parseInt(hex.slice(3, 5), 16) / 255, z: parseInt(hex.slice(5, 7), 16) / 255 });
+
+/** Aplica os níveis: menos é parte do valor, mais é um pedaço do que falta até o máximo. */
+export function comNiveis(c) {
+  const nivel = (v, n) => n === 1 ? v * 0.4 : n === 2 || !v ? v : v + (100 - v) * (n === 3 ? 0.3 : 0.6);
+  const r = { ...c, camadas: c.intensidade + 1, rajada: [0.35, 1, 1.8, 3][c.vento - 1] };
+  for (const k of ["quantidade", "nevoa", "raios"]) r[k] = nivel(c[k], c.intensidade);
+  // o que cobre ou escurece o mapa cresce menos, para ele continuar legível
+  for (const [k, passo] of [["chao", 0.15], ["filtro", 0.2], ["borda", 0.2], ["escuro", 0.1]]) r[k] = c.intensidade === 1 ? c[k] * 0.4 : Math.min(100, c[k] * (1 + passo * (c.intensidade - 2)));
+  return r;
+}
+
+/** Separa o clima da cena toda do clima de cada mapa. `mapas`: [{ id, climas }]. */
+export function distribuir(cena, mapas) {
+  const presos = cena.filter(c => c.onde);
+  return {
+    cena: cena.filter(c => !c.onde),
+    mapas: mapas.map(m => ({ id: m.id, climas: [...m.climas, ...presos.filter(c => c.onde.includes(m.id) && !m.climas.some(x => x.id === c.id)).map(c => ({ ...c, onde: null }))].slice(0, MAX_ATIVOS) })),
+  };
+}
 
 /** Soma os filtros de vários climas num só, para a cena passar por um filtro apenas. */
 export function somarFiltros(climas) {
