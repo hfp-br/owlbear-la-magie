@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Magie: clima no menu do mapa</title>
+<link rel="stylesheet" href="/src/clima/rapido.css">
+</head>
+<body>
+<main hidden>
+  <div id="vagas" role="group" aria-label="Climas deste mapa"></div>
+  <div class="dupla">
+    <label>Clima <select id="qual"></select></label>
+    <label>Direção <select id="direcao"></select></label>
+  </div>
+  <div class="rotulo" id="rVento">Vento</div>
+  <div class="niveis" id="vento" role="group" aria-labelledby="rVento"></div>
+  <div class="rotulo" id="rIntensidade">Intensidade</div>
+  <div class="niveis" id="intensidade" role="group" aria-labelledby="rIntensidade"></div>
+  <div class="fim"><button type="button" id="ajustes">Mais ajustes</button><button type="button" id="remover">Remover clima</button></div>
+  <p id="erro" role="alert" hidden></p>
+</main>
+<script type="module" src="/src/clima/rapido.js"></script>
+</body>
+</html>

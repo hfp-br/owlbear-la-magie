@@ -30,7 +30,7 @@ Todo push na `main` testa, gera e publica no GitHub Pages.
 
 ## Clima
 
-Aba Clima do Mestre, no botão La Magie. Ou botão direito no mapa > Clima La Magie, que serve para vários mapas selecionados. Até três climas em cada mapa, e mais três na cena toda. Cada um tem intensidade, vento e direção, e ajustes finos. O clima do mapa fica guardado no mapa; "Meus climas" fica na sala (até 15). Cada pessoa escolhe completo, leve ou desligado para o próprio computador.
+Aba Clima do Mestre, no botão La Magie. Ou direto no menu do mapa (botão direito > Clima La Magie), com "Mais ajustes" para a janela completa; serve para vários mapas selecionados. Até três climas em cada mapa, e mais três na cena toda. Cada um tem intensidade, vento e direção, e ajustes finos. O clima do mapa fica guardado no mapa; "Meus climas" fica na sala (até 15). Cada pessoa escolhe completo, leve ou desligado para o próprio computador.
 
 - `src/clima/modelo.js`: campos, limites e climas prontos. Clima pronto novo é uma linha em `PRONTOS`.
 - `src/clima/efeitos.js`: os desenhos em SkSL. Forma nova entra em `FORMAS_SKSL` e em `FORMAS` do modelo.

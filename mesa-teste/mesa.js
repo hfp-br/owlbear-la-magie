@@ -81,6 +81,7 @@ class Cliente {
       OBR_POPOVER_OPEN: () => { const u = new URL(d.url); this.abrir(u.pathname + u.search, "painel", this.el.querySelector(".menu")); return {}; },
       OBR_SCENE_IS_READY: () => ({ ready: true }),
       OBR_SCENE_GRID_GET_DPI: () => ({ dpi: DPI }),
+      OBR_THEME_GET_THEME: () => ({ theme: { mode: "DARK", text: { primary: "#fff", secondary: "rgba(255,255,255,.7)", disabled: "#888" }, background: { default: "#222639", paper: "#333" } } }),
       OBR_CONTEXT_MENU_CREATE: () => { if (d.id.endsWith("/menu")) this.menu = d; return {}; },
       OBR_SCENE_ITEMS_GET_ALL_ITEMS: () => ({ items: itens }),
       OBR_SCENE_ITEMS_GET_ITEMS: () => ({ items: itens.filter(i => d.ids.includes(i.id)) }),
