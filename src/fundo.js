@@ -1,5 +1,6 @@
 // Roda escondido em cada cliente: registra o menu do token e desenha as barras.
 // As barras são itens locais, então cada pessoa só recebe o que pode ver.
+import "./versao.js";
 import OBR, { buildImage, buildShape, buildText } from "@owlbear-rodeo/sdk";
 import { iconeDaCondicao } from "./codice.js";
 import { CHAVE, ehToken, lerEstado, temEstado } from "./dados.js";

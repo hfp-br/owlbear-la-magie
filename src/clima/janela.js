@@ -1,4 +1,5 @@
 // Página aberta pelo botão direito num mapa.
+import "../versao.js";
 import OBR from "@owlbear-rodeo/sdk";
 import { montarClima } from "./clima-ui.js";
 import { fecharClima } from "./menu.js";

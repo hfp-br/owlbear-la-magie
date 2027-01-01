@@ -1,3 +1,4 @@
+import "./versao.js";
 import OBR from "@owlbear-rodeo/sdk";
 import { buscarCodice, codiceGuardado, iconeDaCondicao } from "./codice.js";
 import { montarConta } from "./conta-ui.js";

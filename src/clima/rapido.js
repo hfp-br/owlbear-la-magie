@@ -1,4 +1,5 @@
 // Controle rápido dentro do menu do mapa: até três climas, com direção, vento e intensidade.
+import "../versao.js";
 import OBR from "@owlbear-rodeo/sdk";
 import { aoMudarSalvos, climasDoMapa, gravarNosMapas, lerSalvos } from "./guarda.js";
 import { abrirClima } from "./menu.js";

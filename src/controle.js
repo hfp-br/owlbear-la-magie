@@ -8,6 +8,7 @@ import { listarFichas, listarMonstros, listarNpcs } from "./fichas.js";
 import { abrirJanela } from "./janelas.js";
 import { montarIniciativa } from "./iniciativa-ui.js";
 import { paresPeloNome, semAcento } from "./regras.js";
+import { VERSAO } from "./versao.js";
 import { aoMudarSala, lerSala, mudarSala } from "./sala.js";
 
 const $ = s => document.querySelector(s);
@@ -123,6 +124,7 @@ OBR.onReady(async () => {
   $("#minhaFicha").onclick = () => abrirJanela({ tipo: "jogador", nome: "Minha ficha" });
   OBR.viewport.getHeight().then(h => OBR.action.setHeight(Math.max(430, Math.min(ehMestre ? 760 : 600, h - 100))));
   montarQualidade();
+  $("#versao").textContent = `Versão ${VERSAO}`;
   if (ehMestre) { await iniciarMestre(); await montarClima($("#clima")); }
   await montarIniciativa({ ehMestre });
   await mudou();
