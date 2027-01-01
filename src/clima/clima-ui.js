@@ -23,7 +23,7 @@ const MOLDE = `
 const GRUPOS = [
   ["Partículas", [["cor1", "Cor"], ["cor2", "Segunda cor e raios"], ["quantidade", "Quantidade"], ["tamanho", "Tamanho"], ["velocidade", "Velocidade"], ["direcao", "Ângulo exato"], ["brilho", "Brilho"]]],
   ["Ambiente", [["cor3", "Cor da névoa e do chão"], ["nevoa", "Névoa"], ["chao", "Poças ou acúmulo no chão"], ["raios", "Raios"]]],
-  ["Filtro no mapa", [["corFiltro", "Cor do filtro"], ["filtro", "Força da cor"], ["cinza", "Tirar as cores"], ["escuro", "Escurecer"], ["borda", "Fechar as bordas"], ["tremor", "Tremor"]]],
+  ["Filtro no mapa", [["corFiltro", "Cor do filtro"], ["filtro", "Força da cor"], ["cinza", "Tirar as cores"], ["escuro", "Escurecer"], ["borda", "Fechar as bordas"]]],
 ];
 // graus no sentido do relógio a partir da direita, na ordem da grade 3 x 3
 const ROSA = [[225, "cima e esquerda"], [270, "cima"], [315, "cima e direita"], [180, "esquerda"], null, [0, "direita"], [135, "baixo e esquerda"], [90, "baixo"], [45, "baixo e direita"]];

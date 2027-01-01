@@ -5,6 +5,11 @@ uniform float time;
 uniform vec2 size;
 uniform mat3 view;
 uniform float dpi;
+uniform float largura;
+
+// Preso a um mapa, "coord" vem em pixels da imagem, que não são os da cena: a largura
+// do mapa em quadrados dá a medida certa. Na cena toda a largura é 0 e vale o dpi.
+float quadrado() { return largura > 0.0 ? size.x / largura : dpi; }
 
 // o relógio volta ao zero a cada 20 minutos para não perder precisão
 float agora() { return mod(time, 1200.0); }
@@ -27,7 +32,7 @@ mat2 giro(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
 // Com o mapa afastado, as partículas crescem em degraus para não sumirem.
 vec2 quadrados(vec2 coord) {
   float px = max(length(view[0].xy) * dpi, 1.0);
-  return coord / dpi / exp2(max(0.0, ceil(log2(36.0 / px))));
+  return coord / quadrado() / exp2(max(0.0, ceil(log2(20.0 / px))));
 }
 `;
 
@@ -205,7 +210,7 @@ uniform float chao;
 uniform float ondas;
 uniform float semente;
 half4 main(float2 coord) {
-  vec2 p = coord / dpi + semente;
+  vec2 p = coord / quadrado() + semente;
   float n = nuvem(p * 0.75 + 0.5 * nuvem(p * 1.1) + 3.0) + 0.14 * (nuvem(p * 3.1) - 0.5);
   float lim = mix(0.80, 0.36, chao);
   float a = smoothstep(lim, lim + mix(0.22, 0.025, ondas), n);
@@ -228,30 +233,30 @@ half4 main(float2 coord) {
   return half4(vec4(min(cor + luz, vec3(1.0)) * a, a));
 }`;
 
-/** Filtro sobre a cena pronta. `preso`: preso a um mapa, em vez de tomar a tela. */
-export const filtro = preso => `${COMUM}
-uniform shader scene;
-uniform mat3 modelView;
+// O filtro são duas camadas por cima do mapa. A camada POST_PROCESS do Owlbear faria isso
+// numa só, mas devolve a cena em resolução baixa e o mapa fica em blocos.
+
+/** Troca a cor da cena e mantém a luz dela. Usa a mistura COLOR; cinza puro tira as cores. */
+export const TOM = `
 uniform vec3 corFiltro;
 uniform float filtro;
 uniform float cinza;
+half4 main(float2 coord) {
+  float a = 1.0 - (1.0 - cinza) * (1.0 - filtro);
+  vec3 cor = mix(vec3(0.5), corFiltro, filtro / max(a, 0.001));
+  return half4(vec4(cor * a, a));
+}`;
+
+/** Escurece tudo e fecha as bordas: as do mapa, se `preso`, ou as da tela. */
+export const sombra = preso => `${COMUM}
+uniform vec3 corFiltro;
 uniform float escuro;
 uniform float borda;
-uniform float tremor;
 half4 main(float2 coord) {
-  vec2 uv = (vec3(coord, 1) * ${preso ? "modelView" : "view"}).xy;
-  vec2 lugar = ${preso ? "coord" : "uv"} / size * 2.0 - 1.0;
-  float t = agora() * 9.0;
-  float rajada = smoothstep(0.55, 0.8, ruido(vec2(agora() * 0.5, 2.0)));
-  uv += (vec2(ruido(vec2(t, 1.0)), ruido(vec2(t, 7.0))) - 0.5) * 12.0 * tremor * rajada;
-  vec4 c = vec4(scene.eval(uv));
-  float luz = dot(c.rgb, vec3(0.30, 0.59, 0.11));
-  vec3 cor = mix(c.rgb, vec3(luz), cinza);
-  cor = mix(cor, corFiltro * luz * 1.7, filtro);
-  cor *= 1.0 - 0.8 * escuro;
-  float longe = smoothstep(1.45 - borda * 0.75, 1.75 - borda * 0.35, length(lugar) + 0.12 * (nuvem(lugar * 2.0 + agora() * 0.08) - 0.5));
-  cor = mix(cor, corFiltro * 0.16 * c.a, longe * min(1.0, borda * 1.5));
-  return half4(vec4(clamp(cor, vec3(0.0), vec3(c.a)), c.a));
+  vec2 lugar = ${preso ? "coord" : "(vec3(coord, 1) * view).xy"} / size * 2.0 - 1.0;
+  float longe = smoothstep(1.45 - borda * 0.75, 1.75 - borda * 0.35, length(lugar) + 0.12 * (nuvem(lugar * 2.0 + agora() * 0.08) - 0.5)) * min(1.0, borda * 1.5);
+  float a = 1.0 - (1.0 - 0.8 * escuro) * (1.0 - longe);
+  return half4(vec4(corFiltro * 0.16 * longe, a));
 }`;
 
 /** Troca barata do filtro no modo leve: só um véu de cor. */

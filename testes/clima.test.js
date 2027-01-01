@@ -4,17 +4,17 @@ import iniciar from "canvaskit-wasm";
 import { comNiveis, distribuir, FORMAS, lerLista, MAX_ATIVOS, normalizar, PRONTOS, somarFiltros } from "../src/clima/modelo.js";
 import { pecasDoClima } from "../src/clima/pecas.js";
 
-const DO_OWLBEAR = ["size", "position", "scale", "rotation", "model", "view", "modelView", "time", "scene"];
+const DO_OWLBEAR = ["size", "view", "time"];
 const clima = extra => normalizar({ id: "a", forma: "gota", ...extra });
 const naCena = cena => ({ cena, mapas: [] });
 
 test("todo efeito compila no Skia e recebe exatamente os valores que declara", async () => {
   const CK = await iniciar();
-  const tudo = { nevoa: 50, raios: 50, chao: 50, filtro: 50 };
+  const tudo = { nevoa: 50, raios: 50, chao: 50, filtro: 50, escuro: 20, borda: 20 };
   const vistos = new Set();
   for (const forma of Object.keys(FORMAS)) for (const modo of ["completo", "leve"]) for (const noMapa of [false, true]) {
     const c = [clima({ ...tudo, forma })];
-    for (const p of pecasDoClima(noMapa ? { cena: [], mapas: [{ id: "m", climas: c }] } : naCena(c), modo, 150)) {
+    for (const p of pecasDoClima(noMapa ? { cena: [], mapas: [{ id: "m", climas: c, largura: 20 }] } : naCena(c), modo, 150)) {
       if (vistos.has(p.sksl)) continue;
       vistos.add(p.sksl);
       let erro = "";
@@ -36,8 +36,9 @@ test("no máximo três climas, e valor estranho vira padrão", () => {
 
 test("três climas juntos dividem um filtro só", () => {
   const p = pecasDoClima(naCena(PRONTOS.slice(0, 3)), "completo", 150);
-  assert.equal(p.filter(x => x.camada === "POST_PROCESS").length, 1);
-  assert.equal(p.filter(x => x.camada === "RULER").length, 3);
+  assert.equal(p.filter(x => x.slot.endsWith(":tom")).length, 1);
+  assert.equal(p.filter(x => x.slot.endsWith(":sombra")).length, 1);
+  assert.ok(!p.some(x => x.camada === "POST_PROCESS"), "POST_PROCESS deixa o mapa em blocos");
   assert.equal(new Set(p.map(x => x.slot)).size, p.length);
   assert.equal(somarFiltros([clima()]), null);
 });
@@ -47,7 +48,7 @@ test("cada mapa desenha só o próprio clima", () => {
   assert.ok(p.every(x => x.alvo));
   assert.ok(p.filter(x => x.alvo === "m1").every(x => !x.slot.includes("mana")));
   assert.ok(!p.some(x => x.alvo === "m3"));
-  assert.equal(p.filter(x => x.camada === "POST_PROCESS").length, 2);
+  assert.equal(p.filter(x => x.slot.endsWith(":tom")).length, 2);
 });
 
 test("clima da 0.6.0 preso a mapas passa para os mapas", () => {

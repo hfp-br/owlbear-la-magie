@@ -11,7 +11,7 @@ export const FORMAS = {
 export const NUMEROS = {
   quantidade: [50, 100], tamanho: [40, 100], velocidade: [40, 100], direcao: [100, 359], brilho: [0, 100],
   nevoa: [0, 100], raios: [0, 100], chao: [0, 100],
-  filtro: [0, 100], cinza: [0, 100], escuro: [0, 100], borda: [0, 100], tremor: [0, 100],
+  filtro: [0, 100], cinza: [0, 100], escuro: [0, 100], borda: [0, 100],
 };
 
 // Níveis rápidos, de 1 a 4. O 2 é o clima como foi montado nos ajustes finos.
@@ -42,7 +42,7 @@ export const lerLista = (v, max) => (Array.isArray(v) ? v : []).slice(0, max).ma
 
 export const PRONTOS = [
   { id: "sangue", nome: "Chuva de sangue", forma: "gota", cor1: "#d3141c", cor2: "#ff5a4a", cor3: "#5c0508", corFiltro: "#c22a26", quantidade: 65, tamanho: 45, velocidade: 50, direcao: 105, nevoa: 12, chao: 55, filtro: 35, escuro: 22, borda: 35 },
-  { id: "mana", nome: "Tempestade de mana", forma: "runa", cor1: "#7fd8ff", cor2: "#b26bff", cor3: "#4a2a9c", corFiltro: "#6a55d8", quantidade: 45, tamanho: 45, velocidade: 25, direcao: 300, brilho: 85, nevoa: 35, raios: 55, filtro: 30, escuro: 25, borda: 30, tremor: 12 },
+  { id: "mana", nome: "Tempestade de mana", forma: "runa", cor1: "#7fd8ff", cor2: "#b26bff", cor3: "#4a2a9c", corFiltro: "#6a55d8", quantidade: 45, tamanho: 45, velocidade: 25, direcao: 300, brilho: 85, nevoa: 35, raios: 55, filtro: 30, escuro: 25, borda: 30 },
   { id: "cinzas", nome: "Cinzas", forma: "cinza", cor1: "#a29c95", cor2: "#5d5853", cor3: "#6e6963", corFiltro: "#8d8378", quantidade: 60, tamanho: 40, velocidade: 18, direcao: 110, nevoa: 30, chao: 30, filtro: 15, cinza: 70, escuro: 20, borda: 25 },
   { id: "miasma", nome: "Miasma", forma: "bolha", cor1: "#b6e05a", cor2: "#6fa83a", cor3: "#5f8a2c", corFiltro: "#7fa03c", quantidade: 25, tamanho: 30, velocidade: 10, direcao: 280, brilho: 20, nevoa: 80, chao: 20, filtro: 25, escuro: 15, borda: 20 },
   { id: "areia", nome: "Tempestade de areia", forma: "areia", cor1: "#e8c98d", cor2: "#c39a5b", cor3: "#c8a066", corFiltro: "#d8a75c", quantidade: 80, tamanho: 45, velocidade: 75, direcao: 12, nevoa: 65, filtro: 35, borda: 65 },
@@ -66,12 +66,12 @@ export function comNiveis(c) {
   return r;
 }
 
-/** Separa o clima da cena toda do clima de cada mapa. `mapas`: [{ id, climas }]. */
+/** Separa o clima da cena toda do clima de cada mapa. `mapas`: [{ id, climas, largura }]. */
 export function distribuir(cena, mapas) {
   const presos = cena.filter(c => c.onde);
   return {
     cena: cena.filter(c => !c.onde),
-    mapas: mapas.map(m => ({ id: m.id, climas: [...m.climas, ...presos.filter(c => c.onde.includes(m.id) && !m.climas.some(x => x.id === c.id)).map(c => ({ ...c, onde: null }))].slice(0, MAX_ATIVOS) })),
+    mapas: mapas.map(m => ({ ...m, climas: [...m.climas, ...presos.filter(c => c.onde.includes(m.id) && !m.climas.some(x => x.id === c.id)).map(c => ({ ...c, onde: null }))].slice(0, MAX_ATIVOS) })),
   };
 }
 
@@ -82,6 +82,6 @@ export function somarFiltros(climas) {
   const peso = climas.reduce((n, c) => n + c.filtro, 0);
   const cor = { x: 0, y: 0, z: 0 };
   for (const c of climas) { const v = rgb(c.corFiltro); for (const e in cor) cor[e] += v[e] * (peso ? c.filtro / peso : 1 / climas.length); }
-  const f = { filtro: junto("filtro"), cinza: junto("cinza"), escuro: Math.min(junto("escuro"), Math.max(0.4, maior("escuro"))), borda: maior("borda"), tremor: maior("tremor"), corFiltro: cor };
-  return f.filtro || f.cinza || f.escuro || f.borda || f.tremor ? f : null;
+  const f = { filtro: junto("filtro"), cinza: junto("cinza"), escuro: Math.min(junto("escuro"), Math.max(0.4, maior("escuro"))), borda: maior("borda"), corFiltro: cor };
+  return f.filtro || f.cinza || f.escuro || f.borda ? f : null;
 }
